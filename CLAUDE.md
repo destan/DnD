@@ -7,7 +7,9 @@ Single-page D&D 5e cheatsheet + turn simulator for **Solethis "Sol" Starglance**
 - `src/cheatsheet.html` — the whole app (HTML + inline CSS + inline JS). It is an Artifact *body*: no `<!doctype>`, `<html>`, `<head>` or `<body>`; the host adds the skeleton at publish time. Keep it that way.
 - `scripts/build.mjs` — wraps the body into `dist/index.html` for local preview/tests.
 - `tests/smoke.mjs` — Playwright smoke test against `dist/index.html`.
-- `reference/` — gitignored, local only, never commit: `Solethis_6.pdf` (character sheet; `Solethis_5.pdf` is the level 5 version, source of truth for numbers) and `dragonlance-journal.txt` (session journal by Malakai). Not present in a fresh clone; ask the user if you need it.
+- `character-sheet.md` — the current character sheet as Markdown (level 6). Keep it in step with the PDF and the app when Sol changes.
+- `sheets/Solethis_6.pdf` — the current fillable PDF sheet (committed at the user's request). Infusions are listed in full under Additional Features & Traits on page 2 (8 pt). Keep it, the Markdown and the app in step.
+- `reference/` — gitignored, local only, never commit: `Solethis_5.pdf` (level 5 sheet) and `dragonlance-journal.txt` (session journal by Malakai). Not present in a fresh clone; ask the user if you need it.
 
 ## Commands
 
@@ -49,9 +51,9 @@ On 2026-11-04 every rule in the app was checked against these sources.
 - Prepared artificer spells: 8 of 8 (Absorb Elements, Aid, Alarm, Faerie Fire, Feather Fall, Grease, Sanctuary, Tasha's Caustic Brew). Armorer and Fey Touched spells don't count toward the limit.
 - Homunculus Servant (`artificer:infusions`): AC 13, HP 1+INT+level = 12, walk 20 / fly 30, DEX save +5, Stealth +5, Perception +6, Force Strike = ranged weapon attack with your spell attack (+8), 1d4+PB force, 30 ft.
 - Enhanced Weapon on the armor's weapons is a DM call; the UI allows gauntlets, launcher or shortsword. The UI treats the armor's weapons as the armor itself: Armor Modifications (9th level) is the feature that makes the special weapon a separate item.
-- One infusion per object (Infuse Item: "no object can bear more than one of your infusions at a time"). Resistant Armor sits on the armor. So Resistant Armor blocks Enhanced Weapon on the gauntlets or launcher, and either of them forces Enhanced Defense onto the shield (+1 AC only while the shield is carried). Otherwise the user picks armor or shield for Enhanced Defense.
-- Level 6 (2026-12-19, checked against `artificer` and `artificer:infusions`): PB still +3, slots still 4/2, infusions 6 known / 3 active, Tool Expertise (double PB on tool checks), prepared = INT 5 + 3 = 8. Armorer has no level 6 feature. HP max 45 (fixed 7: 5 + CON 2). The DM allowed a full infusion rebuild; the six known are Enhanced Defense, Enhanced Weapon, Homunculus Servant, Resistant Armor, Repulsion Shield, Spell-Refueling Ring (Mind Sharpener dropped). Saved states drop unknown infusion ids on load, and a save without `lvl` at 38 max HP gets +7 once.
-- Repulsion Shield sits on the shield: +1 AC while wielded, 4 charges (reaction after a melee hit: push up to 15 ft), 1d4 at dawn. With it on, Enhanced Defense must go on the armor; if the armor also holds Resistant Armor or Enhanced Weapon (gauntlets/launcher), Enhanced Defense has nowhere to go (`edStuck()`), and the toggles block that combination.
+- One infusion per object (Infuse Item: "no object can bear more than one of your infusions at a time"). Resistant Armor and Mind Sharpener (Sol has no robes) both sit on the armor (`ARMOR_INF`), so they exclude each other, and either forces Enhanced Defense onto the shield (+1 AC only while the shield is carried). Otherwise the user picks armor or shield for Enhanced Defense. Enhanced Weapon logic (`ew`, `W()` plus, `ewOnArmor()`) is kept dormant for a future swap back; it does nothing while `ew` isn't in `INF`.
+- Level 6 (2026-12-19, checked against `artificer` and `artificer:infusions`): PB still +3, slots still 4/2, infusions 6 known / 3 active, Tool Expertise (double PB on tool checks), prepared = INT 5 + 3 = 8. Armorer has no level 6 feature. HP max 45 (fixed 7: 5 + CON 2). The DM allowed a full infusion rebuild; the six known are Enhanced Defense, Homunculus Servant, Mind Sharpener, Resistant Armor, Repulsion Shield, Spell-Refueling Ring (Enhanced Weapon dropped). Saved states drop unknown infusion ids on load, and a save without `lvl` at 38 max HP gets +7 once.
+- Repulsion Shield sits on the shield: +1 AC while wielded, 4 charges (reaction after a melee hit: push up to 15 ft), 1d4 at dawn. With it on, Enhanced Defense must go on the armor; if the armor also holds Resistant Armor or Mind Sharpener, Enhanced Defense has nowhere to go (`edStuck()`), and the toggles block that combination.
 - Resistant Armor: resistance to one type (acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, thunder) chosen at infusion; `state.raType`, picked in Loadout, shown by HP and in the turn list.
 - Spell-Refueling Ring: action, recover one expended slot of 3rd level or lower, once per dawn. Sol's sheet lists no ring: the infusion list says so.
 - Aid (2nd, PHB): up to 3 creatures within 30 ft, +5 HP max and current for 8 hours, no concentration.
@@ -59,7 +61,7 @@ On 2026-11-04 every rule in the app was checked against these sources.
 
 ## Design principles (from the user)
 
-- **Nothing toggleable is hardcoded.** Model, active infusions (3 of 6), Enhanced Weapon target, Resistant Armor type, shield, HP: every dependent number/text derives from state (`AC()`, `W(k)`, `HS()`, `RA()`, `refresh()`).
+- **Nothing toggleable is hardcoded.** Model, active infusions (3 of 6), Enhanced Weapon target, Resistant Armor type, shield, HP: every dependent number/text derives from state (`AC()`, `W(k)`, `HS()`, `MSH()`, `RA()`, `refresh()`).
 - Options that don't apply to the current loadout are **hidden**; options blocked by a rule are disabled with the reason **inside the option**.
 - Spells vs cantrips are visually distinct (brass edge + level badge vs green edge + "Cantrip").
 - User is a software engineer: concise, concrete.
