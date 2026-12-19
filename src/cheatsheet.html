@@ -248,7 +248,7 @@ input.amt{width:6em;vertical-align:middle}
 
 <main>
   <h1>Sol Starglance</h1>
-  <p class="sub">Qualinesti high elf, artificer 5 (Armorer)</p>
+  <p class="sub">Qualinesti high elf, artificer 6 (Armorer)</p>
 
   <div class="stats">
     <div class="stat"><b id="ac">18</b><span>AC</span></div>
@@ -404,7 +404,7 @@ input.amt{width:6em;vertical-align:middle}
   <div id="homuSec">
   <h2>Homunculus servant</h2>
   <div class="rows">
-    <div class="row"><span class="name">Stats</span><div class="eff">HP 11 (1 + INT 5 + level 5), AC 13, walk 20 ft, fly 30 ft. DEX save +5, Stealth +5, Perception +6 (passive 16), darkvision 60 ft. Evasion; immune to poison damage, exhaustion and the poisoned condition. Shares your initiative and takes its turn right after yours. <i>Mending</i> heals it 2d6.</div></div>
+    <div class="row"><span class="name">Stats</span><div class="eff">HP 12 (1 + INT 5 + level 6), AC 13, walk 20 ft, fly 30 ft. DEX save +5, Stealth +5, Perception +6 (passive 16), darkvision 60 ft. Evasion; immune to poison damage, exhaustion and the poisoned condition. Shares your initiative and takes its turn right after yours. <i>Mending</i> heals it 2d6.</div></div>
     <div class="row"><span class="name">Force Strike</span><span class="chips"><span class="chip">Your bonus action</span><span class="chip">30 ft</span><span class="chip">+8</span></span>
       <div class="eff"><span class="force">1d4+3 force</span>. If you don't command it, it just Dodges. If you're incapacitated, it can take any action it chooses.</div></div>
     <div class="row"><span class="name">Channel Magic</span><span class="chips"><span class="chip">Its reaction</span><span class="chip">120 ft</span></span>
@@ -412,12 +412,13 @@ input.amt{width:6em;vertical-align:middle}
   </div>
   </div>
 
-  <h2>Infusions (4 known, 2 active)</h2>
+  <h2>Infusions (6 known, 3 active)</h2>
   <div class="rows" id="infList"></div>
 
   <h2>Utility</h2>
   <ul>
     <li><b>Magical Tinkering</b> (action, thieves' or artisan's tools in hand, touch a Tiny nonmagical object): bright light 5 ft and dim light 5 ft beyond, a 6-second recorded message, an odor or sound, or a static image. Max 5 at once.</li>
+    <li><b>Tool Expertise:</b> double proficiency (+6) on ability checks with tools you're proficient with: smith's, thieves', tinker's tools and alchemist's supplies.</li>
     <li><b>Right Tool for the Job:</b> 1 hour with thieves' or artisan's tools makes one set of artisan's tools.</li>
     <li><b>Elf:</b> advantage vs. charm, immune to magical sleep, 4-hour trance.</li>
   </ul>
@@ -469,9 +470,11 @@ input.amt{width:6em;vertical-align:middle}
     {id:"ed",name:"Enhanced Defense",desc:"+1 AC on your armor or shield."},
     {id:"ew",name:"Enhanced Weapon",desc:"+1 to attack and damage rolls with one weapon."},
     {id:"hs",name:"Homunculus Servant",desc:"Tiny construct companion. Force Strike on your bonus action; Channel Magic for touch spells."},
-    {id:"ms",name:"Mind Sharpener",desc:"On your armor. 4 charges; reaction when you fail a concentration save to succeed instead. Regains 1d4 at dawn."}
+    {id:"ms",name:"Mind Sharpener",desc:"On your armor. 4 charges; reaction when you fail a concentration save to succeed instead. Regains 1d4 at dawn."},
+    {id:"rs",name:"Repulsion Shield",desc:"On your shield (attunement). +1 AC while you wield it. 4 charges; reaction right after a melee attack hits you: push the attacker up to 15 ft away. Regains 1d4 at dawn."},
+    {id:"bw",name:"Boots of the Winding Path",desc:"On a pair of boots (attunement). Bonus action: teleport up to 15 ft to an unoccupied space you can see that you occupied earlier this turn."}
   ];
-  var INF_MAX=2;
+  var INF_MAX=3;
   if(!Array.isArray(state.inf)) state.inf=["hs"];
   if(!state.ew) state.ew="g";
   if(typeof state.shield!=="boolean") state.shield=true;
@@ -482,11 +485,17 @@ input.amt{width:6em;vertical-align:middle}
   // Enhanced Weapon on the gauntlets or launcher sits on the armor too (DM call: the armor's weapons are the armor).
   function ewOnArmor(){ return on("ew")&&state.ew!=="s"; }
   function armorHolder(){ return on("ms") ? "Mind Sharpener" : (ewOnArmor() ? "Enhanced Weapon ("+WBASE[state.ew].name+")" : null); }
-  function infConflict(){ return on("ms")&&ewOnArmor(); }
+  // Repulsion Shield sits on the shield, so Enhanced Defense then needs the armor.
+  function shieldHolder(){ return on("rs") ? "Repulsion Shield" : null; }
+  function edStuck(){ return on("ed")&&!!armorHolder()&&on("rs"); } // armor and shield both taken
+  function infConflict(){ return (on("ms")&&ewOnArmor())||edStuck(); }
+  // Armor taken by something other than Enhanced Weapon: Mind Sharpener, or Enhanced Defense pushed off a Repulsion Shield.
+  function armorBusyForEw(){ return on("ms") ? "Mind Sharpener" : (on("ed")&&on("rs") ? "Enhanced Defense" : null); }
   // Enhanced Defense target: "a" armor or "s" shield. Forced onto the shield when the armor holds another infusion.
-  function edOn(){ return armorHolder() ? "s" : (state.edOn==="s" ? "s" : "a"); }
-  function edAC(){ return on("ed")&&(edOn()==="a"||state.shield) ? 1 : 0; }
-  function AC(){ return 14+2+(state.shield?2:0)+edAC(); }
+  function edOn(){ return armorHolder() ? "s" : (on("rs") ? "a" : (state.edOn==="s" ? "s" : "a")); }
+  function edAC(){ return on("ed")&&!edStuck()&&(edOn()==="a"||state.shield) ? 1 : 0; }
+  function rsAC(){ return on("rs")&&state.shield ? 1 : 0; }
+  function AC(){ return 14+2+(state.shield?2:0)+edAC()+rsAC(); }
   var WBASE={g:{name:"Thunder Gauntlets",atk:8,dmg:5,n:1,die:"d8",type:"thunder"},
              i:{name:"Lightning Launcher",atk:8,dmg:5,n:1,die:"d6",type:"lightning"},
              s:{name:"Shortsword",atk:5,dmg:2,n:1,die:"d6",type:"piercing"}};
@@ -513,13 +522,16 @@ input.amt{width:6em;vertical-align:middle}
     INF.forEach(function(f){
       var b=document.createElement("button"); b.type="button";
       var act=on(f.id), why=null; b.setAttribute("aria-pressed",act?"true":"false");
-      if(!act&&full){ b.disabled=true; b.title="Two infusions already active. Turn one off first."; }
+      if(!act&&full){ b.disabled=true; b.title=INF_MAX+" infusions already active. Turn one off first."; }
       else if(!act&&f.id==="ms"&&ewOnArmor()) why="Armor holds Enhanced Weapon";
-      else if(!act&&f.id==="ew"&&on("ms")&&!hasSword()) why="Armor holds Mind Sharpener, no shortsword";
+      else if(!act&&f.id==="ms"&&on("ed")&&on("rs")) why="Armor holds Enhanced Defense";
+      else if(!act&&f.id==="ew"&&armorBusyForEw()&&!hasSword()) why="Armor holds "+armorBusyForEw()+", no shortsword";
+      else if(!act&&f.id==="ed"&&armorHolder()&&on("rs")) why="Armor and shield both hold infusions";
+      else if(!act&&f.id==="rs"&&on("ed")&&armorHolder()) why="Shield holds Enhanced Defense";
       blockBtn(b,f.name,why);
       b.onclick=function(){
         if(on(f.id)) state.inf=state.inf.filter(function(x){ return x!==f.id; });
-        else if(state.inf.length<INF_MAX){ state.inf.push(f.id); if(f.id==="ew"&&on("ms")) state.ew="s"; }
+        else if(state.inf.length<INF_MAX){ state.inf.push(f.id); if(f.id==="ew"&&armorBusyForEw()) state.ew="s"; }
         save(); refresh(); };
       tg.appendChild(b);
     });
@@ -531,12 +543,13 @@ input.amt{width:6em;vertical-align:middle}
       if(o[0]==="s" && !hasSword() && state.ew!=="s") return;
       var b=document.createElement("button"); b.type="button";
       b.setAttribute("aria-pressed",state.ew===o[0]?"true":"false");
-      blockBtn(b,o[1],o[0]!=="s"&&on("ms")&&state.ew!==o[0] ? "Armor holds Mind Sharpener" : null);
+      blockBtn(b,o[1],o[0]!=="s"&&armorBusyForEw()&&state.ew!==o[0] ? "Armor holds "+armorBusyForEw() : null);
       b.onclick=function(){ state.ew=o[0]; save(); refresh(); }; ewSeg.appendChild(b);
     });
-    document.getElementById("ewMsg").innerHTML = infConflict()
-      ? '<b>Mind Sharpener and Enhanced Weapon are both on the armor.</b> An object can hold only one infusion. '+(hasSword()?"Move Enhanced Weapon to the shortsword, or turn one off.":"Turn one of them off.")
-      : (on("ms") ? "Gauntlets and launcher are part of the armor, which holds Mind Sharpener. An object can hold only one infusion." : "");
+    var busy=armorBusyForEw();
+    document.getElementById("ewMsg").innerHTML = (busy&&ewOnArmor())
+      ? '<b>'+busy+' and Enhanced Weapon are both on the armor.</b> An object can hold only one infusion. '+(hasSword()?"Move Enhanced Weapon to the shortsword, or turn one off.":"Turn one of them off.")
+      : (busy ? "Gauntlets and launcher are part of the armor, which holds "+busy+". An object can hold only one infusion." : "");
 
     var ed=edOn(), holder=armorHolder();
     document.getElementById("edRow").hidden=!on("ed");
@@ -544,16 +557,18 @@ input.amt{width:6em;vertical-align:middle}
     [["a","Armor"],["s","Shield"]].forEach(function(o){
       var b=document.createElement("button"); b.type="button";
       b.setAttribute("aria-pressed",ed===o[0]?"true":"false");
-      blockBtn(b,o[1],o[0]==="a"&&holder ? "Holds "+holder.replace(/ \(.*/,"") : null);
+      blockBtn(b,o[1],o[0]==="a"&&holder ? "Holds "+holder.replace(/ \(.*/,"") : (o[0]==="s"&&on("rs") ? "Holds Repulsion Shield" : null));
       b.onclick=function(){ state.edOn=o[0]; save(); refresh(); }; edSeg.appendChild(b);
     });
     var edMsg=[];
-    if(holder) edMsg.push("On the shield: the armor holds "+e_(holder)+", and an object can hold only one infusion.");
+    if(edStuck()) edMsg.push("<b>No room for Enhanced Defense:</b> the armor holds "+e_(holder)+" and the shield holds Repulsion Shield. An object can hold only one infusion, so turn one off.");
+    else if(holder) edMsg.push("On the shield: the armor holds "+e_(holder)+", and an object can hold only one infusion.");
+    else if(on("rs")) edMsg.push("On the armor: the shield holds Repulsion Shield, and an object can hold only one infusion.");
     if(ed==="s"&&!state.shield) edMsg.push("<b>You carry no shield, so Enhanced Defense adds nothing to AC.</b>");
     document.getElementById("edMsg").innerHTML=edMsg.join(" ");
 
     var shSeg=document.getElementById("shSeg"); shSeg.innerHTML="";
-    [[true,"Carried (+"+(on("ed")&&ed==="s"?"3 AC with Enhanced Defense":"2 AC")+")"],[false,"None"]].forEach(function(o){
+    [[true,"Carried (+"+(on("ed")&&!edStuck()&&ed==="s"?"3 AC with Enhanced Defense":(on("rs")?"3 AC with Repulsion Shield":"2 AC"))+")"],[false,"None"]].forEach(function(o){
       var b=document.createElement("button"); b.type="button"; b.textContent=o[1];
       b.setAttribute("aria-pressed",state.shield===o[0]?"true":"false");
       b.onclick=function(){ state.shield=o[0]; save(); refresh(); }; shSeg.appendChild(b);
@@ -575,8 +590,8 @@ input.amt{width:6em;vertical-align:middle}
       '<p class="note">Disadvantage if a hostile creature that can see you and isn\'t incapacitated is within 5 ft of you, or beyond 90 ft. Shortsword for close range: '+sg(sw.atk)+', 1d6'+sg(sw.dmg)+' piercing'+(sw.plus?" (Enhanced)":"")+'; drawing it is your free object interaction.</p>';
 
     // turn list
-    var bonus=["Defensive Field (Guardian)"]; if(HS()) bonus.push("command the homunculus"); bonus.push("Misty Step","Sanctuary");
-    var react=["Absorb Elements","Feather Fall"]; if(MSH()) react.push("Mind Sharpener"); if(m==="g") react.push("opportunity attack (gauntlet)"); else if(hasSword()) react.push("opportunity attack (shortsword, if drawn)");
+    var bonus=["Defensive Field (Guardian)"]; if(HS()) bonus.push("command the homunculus"); if(on("bw")) bonus.push("Winding Path teleport"); bonus.push("Misty Step","Sanctuary");
+    var react=["Absorb Elements","Feather Fall"]; if(MSH()) react.push("Mind Sharpener"); if(on("rs")&&state.shield) react.push("Repulsion Shield push"); if(m==="g") react.push("opportunity attack (gauntlet)"); else if(hasSword()) react.push("opportunity attack (shortsword, if drawn)");
     document.getElementById("turnList").innerHTML=
       '<dt>Action</dt><dd>Attack (2 hits with '+(m==="g"?"gauntlets":"launcher")+'), <i>or</i> cast a spell / Mind Sliver, <i>or</i> Magical Tinkering, Dash, Dodge, Help.</dd>'+
       '<dt>Bonus</dt><dd>'+bonus.join(", ")+'.</dd>'+
@@ -589,13 +604,15 @@ input.amt{width:6em;vertical-align:middle}
     INF.forEach(function(f){
       var act=on(f.id), extra="";
       if(f.id==="ew"&&act) extra=" Currently on: "+W(state.ew).name+"."+(state.ew==="s"&&!hasSword()?" The shortsword isn't in your equipment.":"")+(infConflict()?" Conflict: the armor also holds Mind Sharpener.":"");
-      if(f.id==="ed"&&act) extra=" Currently on: the "+(ed==="s"?"shield":"armor")+"."+(edAC()?"":" You carry no shield, so no +1 AC.");
+      if(f.id==="ed"&&act) extra=edStuck()?" Conflict: the armor and the shield both hold other infusions.":" Currently on: the "+(ed==="s"?"shield":"armor")+"."+(edAC()?"":" You carry no shield, so no +1 AC.");
+      if(f.id==="rs"&&act&&!state.shield) extra=" You carry no shield, so no +1 AC and no push.";
+      if(f.id==="bw"&&!hasItem(/boots/i)) extra=" No boots in your equipment: add a pair to infuse.";
       il.insertAdjacentHTML("beforeend",'<div class="row'+(act?"":" inactive")+'"><span class="name">'+e_(f.name)+'</span> <span class="chips"><span class="chip '+(act?"on":"off")+'">'+(act?"Active":"Known")+'</span></span><div class="eff">'+e_(f.desc+extra)+'</div></div>');
     });
 
     document.getElementById("modelNote").innerHTML="Armor is your spellcasting focus and can't be removed against your will. Switching model needs smith's tools in hand."+(hasItem(/smith/i)?"":' <span class="warn">No smith\'s tools in your equipment.</span>');
 
-    document.getElementById("acNote").innerHTML='<b>AC '+AC()+'</b> = scale mail 14 + DEX 2'+(state.shield?" + shield 2":"")+(edAC()?" + Enhanced Defense 1":"")+'.'+(on("ed")&&!edAC()?" Enhanced Defense is on the shield, which you don't carry.":"")+' The printed sheet says 18.';
+    document.getElementById("acNote").innerHTML='<b>AC '+AC()+'</b> = scale mail 14 + DEX 2'+(state.shield?" + shield 2":"")+(edAC()?" + Enhanced Defense 1":"")+(rsAC()?" + Repulsion Shield 1":"")+'.'+(on("ed")&&!edAC()&&!edStuck()?" Enhanced Defense is on the shield, which you don't carry.":"")+' The printed sheet says 18.';
   }
   // Disabled-by-rule buttons show the reason inside the button.
   function blockBtn(b,label,why){
@@ -670,6 +687,7 @@ input.amt{width:6em;vertical-align:middle}
   function refreshRes(){
     RES=[["s1","1st-level slots",4],["s2","2nd-level slots",2],["cmd","Free Command",1],["ms","Free Misty Step",1],["df","Defensive Field",3]];
     if(MSH()) RES.push(["msc","Mind Sharpener charges",4]);
+    if(on("rs")) RES.push(["rsc","Repulsion Shield charges",4]);
     MAX={}; RES.forEach(function(r){ MAX[r[0]]=r[2]; });
   }
   var box=document.getElementById("track");
@@ -692,9 +710,9 @@ input.amt{width:6em;vertical-align:middle}
       row.appendChild(lab); row.appendChild(pips); box.appendChild(row);
     });
   }
-  document.getElementById("reset").addEventListener("click",function(){ var k=state.used.msc; state.used={}; if(k) state.used.msc=k; state.hp.cur=state.hp.max; state.hp.temp=0; state.hhp=HOMU_MAX; dropConc(); state.fx=[]; state.round=1; save(); renderTrack(); renderHP(); sim(); });
+  document.getElementById("reset").addEventListener("click",function(){ var k=state.used.msc, kr=state.used.rsc; state.used={}; if(k) state.used.msc=k; if(kr) state.used.rsc=kr; state.hp.cur=state.hp.max; state.hp.temp=0; state.hhp=HOMU_MAX; dropConc(); state.fx=[]; state.round=1; save(); renderTrack(); renderHP(); sim(); });
   // ---------- hit points ----------
-  var HOMU_MAX=11; // 1 + INT 5 + artificer level 5
+  var HOMU_MAX=12; // 1 + INT 5 + artificer level 6
   if(!state.hp||typeof state.hp.cur!=="number") state.hp={cur:38,max:38,temp:0};
   if(typeof state.hhp!=="number") state.hhp=HOMU_MAX;
   var $=function(id){ return document.getElementById(id); };
@@ -848,6 +866,7 @@ input.amt{width:6em;vertical-align:middle}
     bonus:function(){ return [
       HS()&&{id:"homu",name:"Command homunculus",tags:["it acts after you"],card:function(){ return {rows:[["Next","Pick its action in the Homunculus step."]],notes:["Without a command it only takes the Dodge action, unless you're incapacitated."]}; }},
       {id:"df",name:"Defensive Field",tags:["Guardian","5 temp HP"],fixed:"df",guardOnly:true,card:function(){ return {rows:[["Roll","None."],["Gain", d("5 temp HP")]],notes:["Replaces any temp HP you have; doesn't stack.","Lasts until used up or a long rest. Lost if you doff the armor."]}; }},
+      on("bw")&&{id:"wind",name:"Winding Path",tags:["teleport 15 ft"],card:function(){ return {rows:[["Roll","None."],["Effect","Teleport up to 15 ft to an unoccupied space you can see that you occupied earlier this turn."]],notes:["Not a spell: your action can still be a leveled spell.","Teleporting doesn't provoke opportunity attacks. Step in, attack, then pop back."]}; }},
       {id:"misty",name:"Misty Step",tags:["teleport 30 ft"],lv:["free",2],free:"ms",spell:true,leveled:true,card:function(){ return {rows:[["Roll","None."],["Effect","Teleport up to 30 ft to a spot you can see."]],notes:["Escapes grapples and doesn't provoke opportunity attacks.","Your action can only be a cantrip this turn."]}; }},
       {id:"sanct",name:"Sanctuary",tags:["30 ft","WIS save"],lv:[1,2],spell:true,leveled:true,card:function(){ return {rows:[["Attackers roll", d("d20 + WIS save")+vs("your DC 16")],["Fail","Must pick a new target or lose the attack or harmful spell."]],notes:["1 min. Ends if the warded creature attacks, casts at an enemy, or deals damage.","Doesn't stop area effects. Your action can only be a cantrip this turn."]}; }},
       {id:"none",name:"Nothing",tags:[],card:function(){ return {rows:[["Bonus action","Unused."]],notes:[(HS()?"Homunculus will Dodge. ":"")+(M()==="g"?"Consider Defensive Field if you're taking hits.":"")].filter(Boolean)}; }}
@@ -856,7 +875,7 @@ input.amt{width:6em;vertical-align:middle}
       var cmd = turn.bonus && turn.bonus.id==="homu";
       if(!cmd) return [{id:"dodge",name:"Dodge (default)",tags:["not commanded"],card:function(){ return {rows:[["Its turn","Moves (fly 30 ft) and Dodges: attacks against it have disadvantage and its DEX saves (+5) have advantage."],["Evasion","DEX save for half: success = no damage, fail = half."]],notes:["Use your bonus action on it to get Force Strike.","If you're incapacitated, it can take any action it chooses instead of Dodging."]}; }}];
       return [
-        {id:"strike",name:"Force Strike",tags:["30 ft","+8"],outcome:true,card:function(){ return {rows:[["Roll", d("d20 + 8")+vs("target's AC")],["Hit",'<span class="force">'+d("1d4 + 3")+" force</span>"],["Crit (nat 20)",'<span class="force">'+d("2d4 + 3")+" force</span>"]],notes:["Ranged weapon attack against one target it can see: disadvantage if a hostile creature that can see it is within 5 ft of it.","Acts right after your turn. Fly 30 ft, AC 13, HP 11."]}; }},
+        {id:"strike",name:"Force Strike",tags:["30 ft","+8"],outcome:true,card:function(){ return {rows:[["Roll", d("d20 + 8")+vs("target's AC")],["Hit",'<span class="force">'+d("1d4 + 3")+" force</span>"],["Crit (nat 20)",'<span class="force">'+d("2d4 + 3")+" force</span>"]],notes:["Ranged weapon attack against one target it can see: disadvantage if a hostile creature that can see it is within 5 ft of it.","Acts right after your turn. Fly 30 ft, AC 13, HP "+HOMU_MAX+"."]}; }},
         {id:"help",name:"Help",tags:["ally advantage"],card:function(){ return {rows:[["Effect","An ally's next attack against a creature within 5 ft of the homunculus has advantage."]],notes:["Fly next to Malakai's or Zephyra's target so their next attack has advantage."]}; }},
         {id:"dash",name:"Dash",tags:["fly 60 ft"],card:function(){ return {rows:[["Movement", d("60 ft")+' <span class="vs">flying</span>']],notes:["Scout, or carry it into position for Channel Magic."]}; }},
         {id:"diseng",name:"Disengage",tags:["no OAs"],card:function(){ return {rows:[["This turn","Its movement doesn't provoke opportunity attacks."]],notes:[]}; }},
@@ -869,7 +888,8 @@ input.amt{width:6em;vertical-align:middle}
       (M()==="g"||hasSword())&&{id:"oa",name:"Opportunity attack",tags:[M()==="g"?"gauntlet":"shortsword"],card:function(){ var c = M()==="g" ? attackCard("atk1") : sword.card(); c.notes=["Trigger: a hostile creature you can see leaves your 5 ft reach.","One attack only, no Extra Attack."].concat(M()==="i"?["Only if the shortsword is already drawn. The launcher can't make opportunity attacks."]:[]); return c; }},
       {id:"absorb",name:"Absorb Elements",tags:["when hit"],lv:[1,2],spell:true,leveled:true,card:function(lv){ return {rows:[["Trigger","You take acid, cold, fire, lightning or thunder damage."],["Effect","Resistance to that type, including the triggering hit, until the start of your next turn."],["Next melee hit",'+'+d(lv+"d6")+" of that type"]],notes:[M()==="i"?"Launcher shots aren't melee, so no bonus damage in Infiltrator.":"Stacks nicely on your first gauntlet hit next turn."]}; }},
       {id:"feather",name:"Feather Fall",tags:["60 ft"],lv:[1,2],spell:true,leveled:true,card:function(){ return {rows:[["Trigger","You or creatures within 60 ft fall."],["Effect","Up to 5 creatures fall 60 ft/round and take no fall damage."]],notes:[]}; }},
-      MSH()&&{id:"sharp",name:"Mind Sharpener",tags:["concentration","1 charge"],fixed:"msc",card:function(){ return {rows:[["First roll", d("d20 + 5")+vs("DC 10 or half the damage, whichever is higher")],["If you fail","Spend 1 charge: the failed save becomes a success."]],notes:["Pick this only if you actually spend the charge. Regains 1d4 charges at dawn."]}; }}
+      MSH()&&{id:"sharp",name:"Mind Sharpener",tags:["concentration","1 charge"],fixed:"msc",card:function(){ return {rows:[["First roll", d("d20 + 5")+vs("DC 10 or half the damage, whichever is higher")],["If you fail","Spend 1 charge: the failed save becomes a success."]],notes:["Pick this only if you actually spend the charge. Regains 1d4 charges at dawn."]}; }},
+      on("rs")&&state.shield&&{id:"repulse",name:"Repulsion Shield",tags:["after a melee hit","1 charge"],fixed:"rsc",card:function(){ return {rows:[["Trigger","A melee attack hits you."],["Effect","Push the attacker up to 15 ft away. No roll, no save."]],notes:["Shield must be in hand. Regains 1d4 charges at dawn.","Pushed out of reach, it has to spend movement to come back at you."]}; }}
     ]; }
   };
 

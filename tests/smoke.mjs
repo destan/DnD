@@ -165,6 +165,29 @@ await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ 
 await page.reload();
 assert.match(await page.textContent("#ewMsg"), /both on the armor/);
 
+// Level 6: 3 active infusions. Repulsion Shield takes the shield (+1 AC), pushing Enhanced Defense onto the armor.
+await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ed", "rs"], edOn: "s" })));
+await page.reload();
+assert.equal(await page.textContent("#ac"), "20");
+assert.equal(await page.isDisabled('#edSeg button:has-text("Shield")'), true);
+assert.match(await page.textContent("#infCount"), /2 of 3 active/);
+// Mind Sharpener would need the armor, which Enhanced Defense now holds
+assert.match(await page.textContent('#infToggles button:has-text("Mind Sharpener")'), /Armor holds Enhanced Defense/);
+assert.match(await page.textContent("#track"), /Repulsion Shield charges/);
+await page.click('#simSteps button:has-text("Reaction")');
+assert.match(await page.textContent("#simPanel"), /Repulsion Shield/);
+// Boots of the Winding Path adds a bonus-action teleport; third infusion fills the slots
+await page.click('#infToggles button:has-text("Boots of the Winding Path")');
+assert.match(await page.textContent("#infCount"), /3 of 3 active/);
+assert.equal(await page.isDisabled('#infToggles button:has-text("Homunculus")'), true);
+await page.click('#simSteps button:has-text("Bonus")');
+assert.match(await page.textContent("#simPanel"), /Winding Path/);
+// Old save with Mind Sharpener + Enhanced Defense + Repulsion Shield: no room for Enhanced Defense
+await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ms", "ed", "rs"] })));
+await page.reload();
+assert.match(await page.textContent("#edMsg"), /No room for Enhanced Defense/);
+assert.equal(await page.textContent("#ac"), "19");
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log("smoke: ok");

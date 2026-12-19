@@ -1,13 +1,13 @@
 # Sol Starglance cheatsheet
 
-Single-page D&D 5e cheatsheet + turn simulator for **Solethis "Sol" Starglance**, Qualinesti high elf, Artificer 5 (Armorer), in a Dragonlance campaign.
+Single-page D&D 5e cheatsheet + turn simulator for **Solethis "Sol" Starglance**, Qualinesti high elf, Artificer 6 (Armorer), in a Dragonlance campaign.
 
 ## Files
 
 - `src/cheatsheet.html` — the whole app (HTML + inline CSS + inline JS). It is an Artifact *body*: no `<!doctype>`, `<html>`, `<head>` or `<body>`; the host adds the skeleton at publish time. Keep it that way.
 - `scripts/build.mjs` — wraps the body into `dist/index.html` for local preview/tests.
 - `tests/smoke.mjs` — Playwright smoke test against `dist/index.html`.
-- `reference/` — gitignored, local only, never commit: `Solethis_5.pdf` (character sheet, source of truth for numbers) and `dragonlance-journal.txt` (session journal by Malakai). Not present in a fresh clone; ask the user if you need it.
+- `reference/` — gitignored, local only, never commit: `Solethis_6.pdf` (character sheet; `Solethis_5.pdf` is the level 5 version, source of truth for numbers) and `dragonlance-journal.txt` (session journal by Malakai). Not present in a fresh clone; ask the user if you need it.
 
 ## Commands
 
@@ -47,14 +47,17 @@ On 2026-11-04 every rule in the app was checked against these sources.
 - **Tasha's (TCE) Armorer**, not the 2025 Eberron: Forge of the Artificer version (5e.tools defaults to the newer one: Thunder Pulse, Dreadnaught). Guardian = Thunder Gauntlets 1d8 thunder; Infiltrator = Lightning Launcher 1d6 lightning + 1d6 once per turn, 90/300.
 - **2014 PHB spells** (e.g. Mirror Image d20 6+/8+/11+). All spells in the app are verified on dnd5e.wikidot.com.
 - Prepared artificer spells: 7 of 7 (Absorb Elements, Alarm, Faerie Fire, Feather Fall, Grease, Sanctuary, Tasha's Caustic Brew). Armorer and Fey Touched spells don't count toward the limit.
-- Homunculus Servant (`artificer:infusions`): AC 13, HP 1+INT+level = 11, walk 20 / fly 30, DEX save +5, Stealth +5, Perception +6, Force Strike = ranged weapon attack with your spell attack (+8), 1d4+PB force, 30 ft.
+- Homunculus Servant (`artificer:infusions`): AC 13, HP 1+INT+level = 12, walk 20 / fly 30, DEX save +5, Stealth +5, Perception +6, Force Strike = ranged weapon attack with your spell attack (+8), 1d4+PB force, 30 ft.
 - Enhanced Weapon on the armor's weapons is a DM call; the UI allows gauntlets, launcher or shortsword. The UI treats the armor's weapons as the armor itself: Armor Modifications (9th level) is the feature that makes the special weapon a separate item.
 - One infusion per object (Infuse Item: "no object can bear more than one of your infusions at a time"). Mind Sharpener sits on the armor (Sol has no robes). So Mind Sharpener blocks Enhanced Weapon on the gauntlets or launcher, and either of them forces Enhanced Defense onto the shield (+1 AC only while the shield is carried). Otherwise the user picks armor or shield for Enhanced Defense.
+- Level 6 (2026-12-19, checked against `artificer` and `artificer:infusions`): PB still +3, slots still 4/2, infusions 6 known / 3 active, Tool Expertise (double PB on tool checks), prepared = INT 5 + 3 = 8. Armorer has no level 6 feature. New infusions: Repulsion Shield and Boots of the Winding Path.
+- Repulsion Shield sits on the shield: +1 AC while wielded, 4 charges (reaction after a melee hit: push up to 15 ft), 1d4 at dawn. With it on, Enhanced Defense must go on the armor; if the armor also holds Mind Sharpener or Enhanced Weapon (gauntlets/launcher), Enhanced Defense has nowhere to go (`edStuck()`), and the toggles block that combination.
+- Boots of the Winding Path: bonus action, teleport up to 15 ft to an unoccupied space you can see that you occupied earlier this turn. Teleporting doesn't provoke opportunity attacks (Basic Rules, combat). Sol's sheet lists no boots: the infusion list says so.
 - Sheet numbers: spell DC 16, spell attack +8, PB +3, CON save +5, Stealth +5, Athletics −1, shortsword +5 1d6+2, base AC 18 (scale 14 + DEX 2 + shield 2).
 
 ## Design principles (from the user)
 
-- **Nothing toggleable is hardcoded.** Model, active infusions (2 of 4), Enhanced Weapon target, shield, HP: every dependent number/text derives from state (`AC()`, `W(k)`, `HS()`, `MSH()`, `refresh()`).
+- **Nothing toggleable is hardcoded.** Model, active infusions (3 of 6), Enhanced Weapon target, shield, HP: every dependent number/text derives from state (`AC()`, `W(k)`, `HS()`, `MSH()`, `refresh()`).
 - Options that don't apply to the current loadout are **hidden**; options blocked by a rule are disabled with the reason **inside the option**.
 - Spells vs cantrips are visually distinct (brass edge + level badge vs green edge + "Cantrip").
 - User is a software engineer: concise, concrete.
