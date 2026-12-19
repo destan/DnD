@@ -1,6 +1,6 @@
 # Sol Starglance cheatsheet
 
-Interactive cheatsheet and turn simulator for Sol, an Armorer artificer (level 5) in a Dragonlance 5e campaign.
+Interactive cheatsheet and turn simulator for Sol, an Armorer artificer (level 6) in a Dragonlance 5e campaign.
 
 - Loadout toggles (armor model, infusions, Enhanced Weapon target, shield) that drive AC, attack numbers and available options
 - Editable HP for Sol and the homunculus, with concentration-save prompts
