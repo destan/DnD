@@ -1,7 +1,10 @@
 // Wraps src/cheatsheet.html (artifact body, no doctype) into a standalone dist/index.html
 // that mirrors the skeleton the claude.ai Artifact host adds at publish time.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-const body = readFileSync(new URL("../src/cheatsheet.html", import.meta.url), "utf8");
+// Each page: [source body, output path]. v2 is the UI preview, built beside the live page.
+const PAGES = [["../src/cheatsheet.html", "../dist/index.html"], ["../src/cheatsheet-v2.html", "../dist/v2/index.html"]];
+for (const [src, outPath] of PAGES) {
+const body = readFileSync(new URL(src, import.meta.url), "utf8");
 const html = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -11,6 +14,8 @@ const html = `<!doctype html>
 ${body}
 </body></html>
 `;
-mkdirSync(new URL("../dist/", import.meta.url), { recursive: true });
-writeFileSync(new URL("../dist/index.html", import.meta.url), html);
-console.log("wrote dist/index.html");
+const out = new URL(outPath, import.meta.url);
+mkdirSync(new URL("./", out), { recursive: true });
+writeFileSync(out, html);
+console.log("wrote " + outPath.slice(3));
+}

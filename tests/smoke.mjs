@@ -4,11 +4,13 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 
-const url = "file://" + fileURLToPath(new URL("../dist/index.html", import.meta.url));
+const url = "file://" + fileURLToPath(new URL(process.env.PAGE || "../dist/index.html", import.meta.url));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 400, height: 1000 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
+// v2 folds Rest setup into <details>: open it so the loadout tests can click through.
+await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("details").forEach((d) => (d.open = true))));
 await page.goto(url);
 
 // Loadout: Enhanced Defense raises AC; Homunculus toggle removes its sim step

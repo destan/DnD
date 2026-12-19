@@ -5,8 +5,9 @@ Single-page D&D 5e cheatsheet + turn simulator for **Solethis "Sol" Starglance**
 ## Files
 
 - `src/cheatsheet.html` — the whole app (HTML + inline CSS + inline JS). It is an Artifact *body*: no `<!doctype>`, `<html>`, `<head>` or `<body>`; the host adds the skeleton at publish time. Keep it that way.
-- `scripts/build.mjs` — wraps the body into `dist/index.html` for local preview/tests.
-- `tests/smoke.mjs` — Playwright smoke test against `dist/index.html`.
+- `src/cheatsheet-v2.html` — UI preview (2026-12-19) built beside the live page for the user to compare; served at https://dorukdestan.com/DnD/v2/. Same logic as `cheatsheet.html` plus: pinned status bar (`pinUpdate()`: HP, AC, slot dots, concentration, Aid), combat-first order with Loadout folded into `<details id="rest">` (summary `#restSum`), item-slot board (`#slotBoard`), typed damage (`#hpType`, Resistant Armor halves, rounded down), Aid on yourself (`state.aid`, ended by long rest or ✕), Spell-Refueling Ring restores a 2nd- then 1st-level slot on end turn, slots left on spell tiles (`slotsLeft()`), one-page print CSS. Until the user picks one, apply rule and data changes to both files.
+- `scripts/build.mjs` — wraps each body into `dist/index.html` and `dist/v2/index.html` for local preview/tests.
+- `tests/smoke.mjs` — Playwright smoke test against `dist/index.html` (or `PAGE=../dist/v2/index.html`; `npm test` runs it on both). `tests/smoke-v2.mjs` covers the v2-only features.
 - `character-sheet.md` — the current character sheet as Markdown (level 6). Keep it in step with the PDF and the app when Sol changes.
 - `sheets/Solethis_6.pdf` — the current fillable PDF sheet (committed at the user's request). Infusions are listed in full under Additional Features & Traits on page 2 (8 pt). Keep it, the Markdown and the app in step.
 - `reference/` — gitignored, local only, never commit: `Solethis_5.pdf` (level 5 sheet) and `dragonlance-journal.txt` (session journal by Malakai). Not present in a fresh clone; ask the user if you need it.
