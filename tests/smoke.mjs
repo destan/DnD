@@ -24,15 +24,14 @@ await page.click('#edSeg button:has-text("Armor")');
 assert.equal(await page.textContent("#ac"), "17");
 await page.click("#shSeg button:nth-child(1)");
 assert.equal(await page.textContent("#ac"), "19");
-await page.click("#infToggles button:nth-child(3)"); // Homunculus off
+await page.click('#infToggles button:has-text("Homunculus")'); // Homunculus off
 const steps = await page.$$eval("#simSteps button", (b) => b.map((x) => x.firstChild.textContent));
 assert.ok(!steps.includes("Homunculus"));
 
-// Enhanced Weapon on gauntlets => +9 / 1d8 + 6
-await page.click("#infToggles button:nth-child(2)");
-await page.click("#ewSeg button:nth-child(1)");
-// Enhanced Weapon on the gauntlets occupies the armor, so Enhanced Defense is forced onto the shield
-assert.match(await page.textContent("#edMsg"), /armor holds Enhanced Weapon \(Thunder Gauntlets\)/);
+// Mind Sharpener occupies the armor, so Enhanced Defense is forced onto the shield
+await page.click('#infToggles button:has-text("Mind Sharpener")');
+assert.match(await page.textContent("#edMsg"), /armor holds Mind Sharpener/);
+assert.match(await page.textContent("#track"), /Mind Sharpener charges/);
 assert.equal(await page.isDisabled('#edSeg button:has-text("Armor")'), true);
 await page.click('#shSeg button:has-text("None")');
 assert.equal(await page.textContent("#ac"), "16");
@@ -43,8 +42,8 @@ await page.click('.opt[data-o="attack"]');
 await page.click("#simNext");
 await page.click('.opt[data-o="strike"]');
 const card = await page.textContent("#simPanel");
-assert.match(card, /d20 \+ 9/);
-assert.match(card, /1d8 \+ 6/);
+assert.match(card, /d20 \+ 8/);
+assert.match(card, /1d8 \+ 5/);
 
 // HP: temp absorbs first
 await page.click("#simNew");
@@ -102,12 +101,7 @@ await page.click('.opt[data-o="attack"]'); await page.click("#simNext");
 await page.click('.opt[data-o="sword"]'); await page.click('[data-out="hit"]'); await page.click("#simNext");
 await page.click('.opt[data-o="strike"]');
 assert.match(await page.textContent("#simPanel"), /1d6 \+ 1d6 \+ 5/);
-await page.click("#ewSeg button:nth-child(3)"); // Enhanced Weapon on the shortsword
 await page.click('[aria-label="Remove Shortsword"]');
-assert.equal(await page.$$eval("#ewSeg button", (b) => b.length), 3); // still the target: kept, with a warning
-assert.match(await page.textContent("#infList"), /shortsword isn't in your equipment/);
-await page.click("#ewSeg button:nth-child(1)");
-assert.equal(await page.$$eval("#ewSeg button", (b) => b.length), 2);
 await page.click("#simNew"); await page.click("#simNext");
 await page.click('.opt[data-o="attack"]'); await page.click("#simNext");
 assert.equal(await page.$('.opt[data-o="sword"]'), null);
@@ -132,19 +126,15 @@ await page.fill("#hpAmt", "55"); await page.click("#hpDmg");
 assert.match(await page.textContent("#hpMsg"), /Instant death: 45 damage left after 0 HP/);
 await page.click("#reset");
 
-// Resistant Armor and Enhanced Weapon on the gauntlets can't share the armor
-await page.click("#infToggles button:nth-child(1)"); // Enhanced Defense off (Enhanced Weapon on gauntlets stays)
-assert.equal(await page.isDisabled("#infToggles button:nth-child(4)"), true);
-assert.match(await page.textContent("#infToggles button:nth-child(4)"), /Armor holds Enhanced Weapon/);
-await page.click("#infToggles button:nth-child(2)"); // Enhanced Weapon off
-await page.click("#infToggles button:nth-child(4)"); // Resistant Armor on
-assert.match(await page.textContent("#infToggles button:nth-child(2)"), /no shortsword/);
-await page.fill("#eqName", "Shortsword"); await page.fill("#eqQty", "1");
-await page.selectOption("#eqKind", "gear"); await page.click("#eqAdd button[type=submit]");
-await page.click("#infToggles button:nth-child(2)"); // Enhanced Weapon on: lands on the shortsword
-assert.equal(await page.getAttribute('#ewSeg button:has-text("Shortsword")', "aria-pressed"), "true");
-assert.equal(await page.isDisabled('#ewSeg button:has-text("Gauntlets")'), true);
-assert.match(await page.textContent("#ewSeg"), /Armor holds Resistant Armor/);
+// Resistant Armor and Mind Sharpener can't share the armor
+await page.click('#infToggles button:has-text("Enhanced Defense")'); // off (Mind Sharpener stays)
+assert.equal(await page.isDisabled('#infToggles button:has-text("Resistant Armor")'), true);
+assert.match(await page.textContent('#infToggles button:has-text("Resistant Armor")'), /Armor holds Mind Sharpener/);
+await page.click('#simSteps button:has-text("Reaction")');
+assert.match(await page.textContent("#simPanel"), /Mind Sharpener/);
+await page.click('#infToggles button:has-text("Mind Sharpener")'); // off
+await page.click('#infToggles button:has-text("Resistant Armor")'); // on
+assert.match(await page.textContent('#infToggles button:has-text("Mind Sharpener")'), /Armor holds Resistant Armor/);
 
 // Migration from the first equipment build: untouched guessed potion dropped, edits kept, sheet items merged in
 await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ eq: [
@@ -160,10 +150,10 @@ assert.match(inv, /Rope/);
 assert.match(inv, /Bedroll/);
 assert.equal(inv.match(/Smith's tools/g).length, 1);
 
-// A saved state from before the one-infusion-per-object rule shows the conflict
-await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ra", "ew"], ew: "g" })));
+// A saved state with two armor infusions shows the conflict
+await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ra", "ms"] })));
 await page.reload();
-assert.match(await page.textContent("#ewMsg"), /both on the armor/);
+assert.match(await page.textContent("#infList"), /Conflict: the armor holds Resistant Armor and Mind Sharpener/);
 
 // Level 6: 3 active infusions. Repulsion Shield takes the shield (+1 AC), pushing Enhanced Defense onto the armor.
 await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ed", "rs"], edOn: "s" })));
@@ -194,8 +184,8 @@ assert.match(await page.textContent("#hpRes"), /halve cold damage/);
 assert.match(await page.textContent("#turnList"), /Cold damage \(Resistant Armor\)/);
 await page.selectOption("#raSel", "fire");
 assert.match(await page.textContent("#hpRes"), /halve fire damage/);
-// An old save with Mind Sharpener drops it (no longer known)
-await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ms", "hs"] })));
+// An old save with Enhanced Weapon drops it (no longer known)
+await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ew", "hs"], ew: "g" })));
 await page.reload();
 assert.match(await page.textContent("#infCount"), /1 of 3 active/);
 // A level 5 save at 38 max HP gets the level 6 bump once

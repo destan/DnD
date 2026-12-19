@@ -443,7 +443,7 @@ input.amt{width:6em;vertical-align:middle}
   <h2 id="tracker">Tracker</h2>
   <div class="track" id="track"></div>
   <button type="button" class="btn reset" id="reset">Long rest: reset all</button>
-  <p class="note">Tap a pip to mark it used. Long rest also restores HP, clears temp HP, ends ongoing effects and concentration, and resets the round to 1. It doesn't refill infusion charges (Repulsion Shield, Spell-Refueling Ring): they come back at dawn, so tap those back yourself. Saved on this device only.</p>
+  <p class="note">Tap a pip to mark it used. Long rest also restores HP, clears temp HP, ends ongoing effects and concentration, and resets the round to 1. It doesn't refill infusion charges (Mind Sharpener, Repulsion Shield, Spell-Refueling Ring): they come back at dawn, so tap those back yourself. Saved on this device only.</p>
 
   <h2 id="equipment">Equipment</h2>
   <div class="eq">
@@ -473,15 +473,15 @@ input.amt{width:6em;vertical-align:middle}
   // ---------- loadout ----------
   var INF=[
     {id:"ed",name:"Enhanced Defense",desc:"+1 AC on your armor or shield."},
-    {id:"ew",name:"Enhanced Weapon",desc:"+1 to attack and damage rolls with one weapon."},
     {id:"hs",name:"Homunculus Servant",desc:"Tiny construct companion. Force Strike on your bonus action; Channel Magic for touch spells."},
+    {id:"ms",name:"Mind Sharpener",desc:"On your armor. 4 charges; reaction when you fail a concentration save to succeed instead. Regains 1d4 at dawn."},
     {id:"ra",name:"Resistant Armor",desc:"On your armor (attunement). Resistance to one damage type, chosen when you infuse it at a long rest."},
     {id:"rs",name:"Repulsion Shield",desc:"On your shield (attunement). +1 AC while you wield it. 4 charges; reaction right after a melee attack hits you: push the attacker up to 15 ft away. Regains 1d4 at dawn."},
     {id:"sr",name:"Spell-Refueling Ring",desc:"On a ring (attunement). Action: recover one expended spell slot of 3rd level or lower. Once per dawn."}
   ];
   var INF_MAX=3;
   if(!Array.isArray(state.inf)) state.inf=["hs"];
-  // Drop infusions Sol no longer knows (level 6 swapped out Mind Sharpener; Boots of the Winding Path was briefly listed).
+  // Drop infusions Sol no longer knows (level 6 swapped out Enhanced Weapon; Boots of the Winding Path was briefly listed).
   state.inf=state.inf.filter(function(id){ return INF.some(function(f){ return f.id===id; }); }).slice(0,INF_MAX);
   if(!state.ew) state.ew="g";
   if(typeof state.shield!=="boolean") state.shield=true;
@@ -491,16 +491,24 @@ input.amt{width:6em;vertical-align:middle}
   var RA_TYPES=["acid","cold","fire","force","lightning","necrotic","poison","psychic","radiant","thunder"];
   if(RA_TYPES.indexOf(state.raType)<0) state.raType="fire";
   function RA(){ return on("ra"); }
+  function MSH(){ return on("ms"); }
+  // Infusions that can only sit on the armor (Sol has no robes for Mind Sharpener).
+  var ARMOR_INF={ra:"Resistant Armor",ms:"Mind Sharpener"};
+  function armorList(){ var l=Object.keys(ARMOR_INF).filter(on).map(function(k){ return ARMOR_INF[k]; });
+    if(ewOnArmor()) l.push("Enhanced Weapon ("+WBASE[state.ew].name+")"); return l; }
+  // What already occupies the armor if `id` were turned on (null = free).
+  function armorBusyFor(id){ var o=Object.keys(ARMOR_INF).filter(function(k){ return k!==id&&on(k); })[0];
+    if(o) return ARMOR_INF[o]; if(ewOnArmor()) return "Enhanced Weapon"; return on("ed")&&on("rs") ? "Enhanced Defense" : null; }
   // An object can bear only one infusion (TCE Infuse Item). Resistant Armor sits on the armor.
   // Enhanced Weapon on the gauntlets or launcher sits on the armor too (DM call: the armor's weapons are the armor).
   function ewOnArmor(){ return on("ew")&&state.ew!=="s"; }
-  function armorHolder(){ return on("ra") ? "Resistant Armor" : (ewOnArmor() ? "Enhanced Weapon ("+WBASE[state.ew].name+")" : null); }
+  function armorHolder(){ return armorList()[0]||null; }
   // Repulsion Shield sits on the shield, so Enhanced Defense then needs the armor.
   function shieldHolder(){ return on("rs") ? "Repulsion Shield" : null; }
   function edStuck(){ return on("ed")&&!!armorHolder()&&on("rs"); } // armor and shield both taken
-  function infConflict(){ return (on("ra")&&ewOnArmor())||edStuck(); }
+  function infConflict(){ return armorList().length>1||edStuck(); }
   // Armor taken by something other than Enhanced Weapon: Resistant Armor, or Enhanced Defense pushed off a Repulsion Shield.
-  function armorBusyForEw(){ return on("ra") ? "Resistant Armor" : (on("ed")&&on("rs") ? "Enhanced Defense" : null); }
+  function armorBusyForEw(){ var o=Object.keys(ARMOR_INF).filter(on)[0]; return o ? ARMOR_INF[o] : (on("ed")&&on("rs") ? "Enhanced Defense" : null); }
   // Enhanced Defense target: "a" armor or "s" shield. Forced onto the shield when the armor holds another infusion.
   function edOn(){ return armorHolder() ? "s" : (on("rs") ? "a" : (state.edOn==="s" ? "s" : "a")); }
   function edAC(){ return on("ed")&&!edStuck()&&(edOn()==="a"||state.shield) ? 1 : 0; }
@@ -533,8 +541,7 @@ input.amt{width:6em;vertical-align:middle}
       var b=document.createElement("button"); b.type="button";
       var act=on(f.id), why=null; b.setAttribute("aria-pressed",act?"true":"false");
       if(!act&&full){ b.disabled=true; b.title=INF_MAX+" infusions already active. Turn one off first."; }
-      else if(!act&&f.id==="ra"&&ewOnArmor()) why="Armor holds Enhanced Weapon";
-      else if(!act&&f.id==="ra"&&on("ed")&&on("rs")) why="Armor holds Enhanced Defense";
+      else if(!act&&ARMOR_INF[f.id]&&armorBusyFor(f.id)) why="Armor holds "+armorBusyFor(f.id);
       else if(!act&&f.id==="ew"&&armorBusyForEw()&&!hasSword()) why="Armor holds "+armorBusyForEw()+", no shortsword";
       else if(!act&&f.id==="ed"&&armorHolder()&&on("rs")) why="Armor and shield both hold infusions";
       else if(!act&&f.id==="rs"&&on("ed")&&armorHolder()) why="Shield holds Enhanced Defense";
@@ -608,7 +615,7 @@ input.amt{width:6em;vertical-align:middle}
 
     // turn list
     var bonus=["Defensive Field (Guardian)"]; if(HS()) bonus.push("command the homunculus"); bonus.push("Misty Step","Sanctuary");
-    var react=["Absorb Elements","Feather Fall"]; if(on("rs")&&state.shield) react.push("Repulsion Shield push"); if(m==="g") react.push("opportunity attack (gauntlet)"); else if(hasSword()) react.push("opportunity attack (shortsword, if drawn)");
+    var react=["Absorb Elements","Feather Fall"]; if(MSH()) react.push("Mind Sharpener"); if(on("rs")&&state.shield) react.push("Repulsion Shield push"); if(m==="g") react.push("opportunity attack (gauntlet)"); else if(hasSword()) react.push("opportunity attack (shortsword, if drawn)");
     document.getElementById("turnList").innerHTML=
       '<dt>Action</dt><dd>Attack (2 hits with '+(m==="g"?"gauntlets":"launcher")+'), <i>or</i> cast a spell / Mind Sliver, <i>or</i> Magical Tinkering, Dash, Dodge, Help.</dd>'+
       '<dt>Bonus</dt><dd>'+bonus.join(", ")+'.</dd>'+
@@ -626,6 +633,7 @@ input.amt{width:6em;vertical-align:middle}
       if(f.id==="rs"&&act&&!state.shield) extra=" You carry no shield, so no +1 AC and no push.";
       if(f.id==="sr"&&!hasItem(/\bring\b/i)) extra=" No ring in your equipment: add a plain one to infuse.";
       if(f.id==="ra"&&act) extra=" Currently: resistance to "+state.raType+" damage.";
+      if(ARMOR_INF[f.id]&&act&&armorList().length>1) extra+=" Conflict: the armor holds "+armorList().join(" and ")+"; an object can hold only one infusion.";
       il.insertAdjacentHTML("beforeend",'<div class="row'+(act?"":" inactive")+'"><span class="name">'+e_(f.name)+'</span> <span class="chips"><span class="chip '+(act?"on":"off")+'">'+(act?"Active":"Known")+'</span></span><div class="eff">'+e_(f.desc+extra)+'</div></div>');
     });
 
@@ -710,6 +718,7 @@ input.amt{width:6em;vertical-align:middle}
   var RES=[], MAX={};
   function refreshRes(){
     RES=[["s1","1st-level slots",4],["s2","2nd-level slots",2],["cmd","Free Command",1],["ms","Free Misty Step",1],["df","Defensive Field",3]];
+    if(MSH()) RES.push(["msc","Mind Sharpener charges",4]);
     if(on("rs")) RES.push(["rsc","Repulsion Shield charges",4]);
     if(on("sr")) RES.push(["src","Spell-Refueling Ring",1]);
     MAX={}; RES.forEach(function(r){ MAX[r[0]]=r[2]; });
@@ -734,7 +743,7 @@ input.amt{width:6em;vertical-align:middle}
       row.appendChild(lab); row.appendChild(pips); box.appendChild(row);
     });
   }
-  document.getElementById("reset").addEventListener("click",function(){ var keep={}; ["rsc","src"].forEach(function(x){ if(state.used[x]) keep[x]=state.used[x]; }); state.used=keep; state.hp.cur=state.hp.max; state.hp.temp=0; state.hhp=HOMU_MAX; dropConc(); state.fx=[]; state.round=1; save(); renderTrack(); renderHP(); sim(); });
+  document.getElementById("reset").addEventListener("click",function(){ var keep={}; ["msc","rsc","src"].forEach(function(x){ if(state.used[x]) keep[x]=state.used[x]; }); state.used=keep; state.hp.cur=state.hp.max; state.hp.temp=0; state.hhp=HOMU_MAX; dropConc(); state.fx=[]; state.round=1; save(); renderTrack(); renderHP(); sim(); });
   // ---------- hit points ----------
   var HOMU_MAX=12; // 1 + INT 5 + artificer level 6
   if(!state.hp||typeof state.hp.cur!=="number") state.hp={cur:45,max:45,temp:0};
@@ -764,7 +773,7 @@ input.amt{width:6em;vertical-align:middle}
     // Instant death when the damage left after reaching 0 HP is at least the HP max (2014 PHB, Dropping to 0 Hit Points).
     var over=rest-was;
     parts.push("Took "+n+(fromTemp?" ("+fromTemp+" from temp HP)":"")+".");
-    if(h.cur>0&&state.conc) parts.push("<b>Concentration on "+e_(state.conc)+":</b> roll d20 + 5 vs DC "+Math.max(10,Math.floor(n/2))+".");
+    if(h.cur>0&&state.conc) parts.push("<b>Concentration on "+e_(state.conc)+":</b> roll d20 + 5 vs DC "+Math.max(10,Math.floor(n/2))+"."+(MSH()?" Fail? Mind Sharpener can turn it into a success.":""));
     if(h.cur===0&&rest>0){
       if(over>=h.max) parts.push("<b>Instant death:</b> "+(was===0?"the damage":over+" damage left after 0 HP")+" reaches your HP max ("+h.max+").");
       else if(was===0) parts.push("<b>Damage at 0 HP:</b> one death save failure, two if it was a critical hit.");
@@ -911,10 +920,11 @@ input.amt{width:6em;vertical-align:middle}
       ];
     },
     react:function(){ return [
-      {id:"hold",name:"Hold it",tags:["until next turn"],card:function(){ return {rows:[["Reaction","Available until the start of your next turn."]],notes:["Concentrating and hit? Roll d20 + 5 vs DC 10 or half the damage, whichever is higher."]}; }},
+      {id:"hold",name:"Hold it",tags:["until next turn"],card:function(){ return {rows:[["Reaction","Available until the start of your next turn."]],notes:["Concentrating and hit? Roll d20 + 5 vs DC 10 or half the damage, whichever is higher."+(MSH()?" If it fails, Mind Sharpener can save it.":"")]}; }},
       (M()==="g"||hasSword())&&{id:"oa",name:"Opportunity attack",tags:[M()==="g"?"gauntlet":"shortsword"],card:function(){ var c = M()==="g" ? attackCard("atk1") : sword.card(); c.notes=["Trigger: a hostile creature you can see leaves your 5 ft reach.","One attack only, no Extra Attack."].concat(M()==="i"?["Only if the shortsword is already drawn. The launcher can't make opportunity attacks."]:[]); return c; }},
       {id:"absorb",name:"Absorb Elements",tags:["when hit"],lv:[1,2],spell:true,leveled:true,card:function(lv){ return {rows:[["Trigger","You take acid, cold, fire, lightning or thunder damage."],["Effect","Resistance to that type, including the triggering hit, until the start of your next turn."],["Next melee hit",'+'+d(lv+"d6")+" of that type"]],notes:[M()==="i"?"Launcher shots aren't melee, so no bonus damage in Infiltrator.":"Stacks nicely on your first gauntlet hit next turn."]}; }},
       {id:"feather",name:"Feather Fall",tags:["60 ft"],lv:[1,2],spell:true,leveled:true,card:function(){ return {rows:[["Trigger","You or creatures within 60 ft fall."],["Effect","Up to 5 creatures fall 60 ft/round and take no fall damage."]],notes:[]}; }},
+      MSH()&&{id:"sharp",name:"Mind Sharpener",tags:["concentration","1 charge"],fixed:"msc",card:function(){ return {rows:[["First roll", d("d20 + 5")+vs("DC 10 or half the damage, whichever is higher")],["If you fail","Spend 1 charge: the failed save becomes a success."]],notes:["Pick this only if you actually spend the charge. Regains 1d4 charges at dawn."]}; }},
       on("rs")&&state.shield&&{id:"repulse",name:"Repulsion Shield",tags:["after a melee hit","1 charge"],fixed:"rsc",card:function(){ return {rows:[["Trigger","A melee attack hits you."],["Effect","Push the attacker up to 15 ft away. No roll, no save."]],notes:["Shield must be in hand. Regains 1d4 charges at dawn.","Pushed out of reach, it has to spend movement to come back at you."]}; }}
     ]; }
   };
@@ -1083,7 +1093,7 @@ input.amt{width:6em;vertical-align:middle}
       }
       var notes=c.notes.slice();
       if(o.conc && state.conc && state.conc!==o.name) notes.unshift('<span class="warn">Ends your concentration on '+e_(state.conc)+'.</span>');
-      if(o.conc) notes.push("Concentration: taking damage means d20 + 5 vs DC 10 or half the damage.");
+      if(o.conc) notes.push("Concentration: taking damage means d20 + 5 vs DC 10 or half the damage."+(MSH()?" Mind Sharpener can turn a fail into a success.":""));
       if(reason) notes.unshift('<span class="warn">'+e_(reason)+'</span>');
       if(notes.length){ h+='<ul>'; notes.forEach(function(n){ h+='<li>'+(n.indexOf("<span")===0?n:e_(n))+'</li>'; }); h+='</ul>'; }
       h+='</div>';
