@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node tests/smoke.mjs",
+    "test": "node tests/smoke.mjs && PAGE=../dist/v2/index.html node tests/smoke.mjs && node tests/smoke-v2.mjs",
     "pretest": "npm run build"
   },
   "devDependencies": {
