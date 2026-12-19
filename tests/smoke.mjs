@@ -50,7 +50,7 @@ assert.match(card, /1d8 \+ 6/);
 await page.click("#simNew");
 await page.fill("#hpTemp", "5"); await page.dispatchEvent("#hpTemp", "change");
 await page.fill("#hpAmt", "12"); await page.click("#hpDmg");
-assert.equal(await page.textContent("#hpStat"), "31/38");
+assert.equal(await page.textContent("#hpStat"), "38/45");
 
 // Caustic Brew at 2nd level => ongoing 4d4 reminder + concentration
 await page.click("#simNext");
@@ -76,7 +76,7 @@ await page.fill("#itemAmt", "6");
 await page.click("#simSteps li:nth-child(3) button"); // Bonus action
 await page.click('.opt[data-o="df"]');
 for (let i = 0; i < 8; i++) { const t = await page.textContent("#simNext"); await page.click("#simNext"); if (t === "End turn") break; }
-assert.equal(await page.textContent("#hpStat"), "37+5/38");
+assert.equal(await page.textContent("#hpStat"), "44+5/45");
 assert.equal(await page.textContent("#hpMsg"), "Potion of <healing>: healed 6. Defensive Field: temp HP set to 5.");
 assert.match(await page.textContent("#eqList"), /Potion of <healing>−0\+/);
 await page.click("#simNext");
@@ -128,23 +128,23 @@ await page.fill("#hpCur", "0"); await page.dispatchEvent("#hpCur", "change");
 await page.fill("#hpAmt", "5"); await page.click("#hpDmg");
 assert.match(await page.textContent("#hpMsg"), /one death save failure/);
 await page.fill("#hpCur", "10"); await page.dispatchEvent("#hpCur", "change");
-await page.fill("#hpAmt", "48"); await page.click("#hpDmg");
-assert.match(await page.textContent("#hpMsg"), /Instant death: 38 damage left after 0 HP/);
+await page.fill("#hpAmt", "55"); await page.click("#hpDmg");
+assert.match(await page.textContent("#hpMsg"), /Instant death: 45 damage left after 0 HP/);
 await page.click("#reset");
 
-// Mind Sharpener and Enhanced Weapon on the gauntlets can't share the armor
+// Resistant Armor and Enhanced Weapon on the gauntlets can't share the armor
 await page.click("#infToggles button:nth-child(1)"); // Enhanced Defense off (Enhanced Weapon on gauntlets stays)
 assert.equal(await page.isDisabled("#infToggles button:nth-child(4)"), true);
 assert.match(await page.textContent("#infToggles button:nth-child(4)"), /Armor holds Enhanced Weapon/);
 await page.click("#infToggles button:nth-child(2)"); // Enhanced Weapon off
-await page.click("#infToggles button:nth-child(4)"); // Mind Sharpener on
+await page.click("#infToggles button:nth-child(4)"); // Resistant Armor on
 assert.match(await page.textContent("#infToggles button:nth-child(2)"), /no shortsword/);
 await page.fill("#eqName", "Shortsword"); await page.fill("#eqQty", "1");
 await page.selectOption("#eqKind", "gear"); await page.click("#eqAdd button[type=submit]");
 await page.click("#infToggles button:nth-child(2)"); // Enhanced Weapon on: lands on the shortsword
 assert.equal(await page.getAttribute('#ewSeg button:has-text("Shortsword")', "aria-pressed"), "true");
 assert.equal(await page.isDisabled('#ewSeg button:has-text("Gauntlets")'), true);
-assert.match(await page.textContent("#ewSeg"), /Armor holds Mind Sharpener/);
+assert.match(await page.textContent("#ewSeg"), /Armor holds Resistant Armor/);
 
 // Migration from the first equipment build: untouched guessed potion dropped, edits kept, sheet items merged in
 await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ eq: [
@@ -161,7 +161,7 @@ assert.match(inv, /Bedroll/);
 assert.equal(inv.match(/Smith's tools/g).length, 1);
 
 // A saved state from before the one-infusion-per-object rule shows the conflict
-await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ms", "ew"], ew: "g" })));
+await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ra", "ew"], ew: "g" })));
 await page.reload();
 assert.match(await page.textContent("#ewMsg"), /both on the armor/);
 
@@ -171,22 +171,39 @@ await page.reload();
 assert.equal(await page.textContent("#ac"), "20");
 assert.equal(await page.isDisabled('#edSeg button:has-text("Shield")'), true);
 assert.match(await page.textContent("#infCount"), /2 of 3 active/);
-// Mind Sharpener would need the armor, which Enhanced Defense now holds
-assert.match(await page.textContent('#infToggles button:has-text("Mind Sharpener")'), /Armor holds Enhanced Defense/);
+// Resistant Armor would need the armor, which Enhanced Defense now holds
+assert.match(await page.textContent('#infToggles button:has-text("Resistant Armor")'), /Armor holds Enhanced Defense/);
 assert.match(await page.textContent("#track"), /Repulsion Shield charges/);
 await page.click('#simSteps button:has-text("Reaction")');
 assert.match(await page.textContent("#simPanel"), /Repulsion Shield/);
-// Boots of the Winding Path adds a bonus-action teleport; third infusion fills the slots
-await page.click('#infToggles button:has-text("Boots of the Winding Path")');
+// Spell-Refueling Ring adds an action and a tracker pip; third infusion fills the slots
+await page.click('#infToggles button:has-text("Spell-Refueling Ring")');
 assert.match(await page.textContent("#infCount"), /3 of 3 active/);
 assert.equal(await page.isDisabled('#infToggles button:has-text("Homunculus")'), true);
-await page.click('#simSteps button:has-text("Bonus")');
-assert.match(await page.textContent("#simPanel"), /Winding Path/);
-// Old save with Mind Sharpener + Enhanced Defense + Repulsion Shield: no room for Enhanced Defense
-await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ms", "ed", "rs"] })));
+assert.match(await page.textContent("#track"), /Spell-Refueling Ring/);
+await page.click('#simSteps button:has-text("Action")');
+assert.match(await page.textContent("#simPanel"), /Spell-Refueling Ring/);
+// Forest trout reaches saved inventories once
+assert.match(await page.textContent("#eqList"), /Forest trout/);
+// Resistant Armor + Enhanced Defense + Repulsion Shield: no room for Enhanced Defense; resistance shows by HP
+await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ra", "ed", "rs"], raType: "cold" })));
 await page.reload();
 assert.match(await page.textContent("#edMsg"), /No room for Enhanced Defense/);
 assert.equal(await page.textContent("#ac"), "19");
+assert.match(await page.textContent("#hpRes"), /halve cold damage/);
+assert.match(await page.textContent("#turnList"), /Cold damage \(Resistant Armor\)/);
+await page.selectOption("#raSel", "fire");
+assert.match(await page.textContent("#hpRes"), /halve fire damage/);
+// An old save with Mind Sharpener drops it (no longer known)
+await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ms", "hs"] })));
+await page.reload();
+assert.match(await page.textContent("#infCount"), /1 of 3 active/);
+// A level 5 save at 38 max HP gets the level 6 bump once
+await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ hp: { cur: 30, max: 38, temp: 0 } })));
+await page.reload();
+assert.equal(await page.textContent("#hpStat"), "37/45");
+await page.reload();
+assert.equal(await page.textContent("#hpStat"), "37/45");
 
 assert.deepEqual(errors, []);
 await browser.close();
