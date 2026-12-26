@@ -210,7 +210,7 @@ input.amt{width:6em;vertical-align:middle}
 .eqadd input:focus-visible,.eqadd select:focus-visible,input.amt:focus-visible{outline:3px solid var(--brass);outline-offset:1px}
 .opt.item{border-left:4px solid var(--force)}
 /* sticky section bar */
-:root{scroll-padding-top:56px}
+:root{scroll-padding-top:calc(var(--bar-height,96px) + 6px)}
 @media (prefers-reduced-motion:no-preference){ :root{scroll-behavior:smooth} }
 .jump{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:6px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
 .jump::-webkit-scrollbar{display:none}
@@ -274,24 +274,34 @@ details.rest[open]>summary h2::before{content:"▾ "}
 .printbtn{margin-top:16px}
 @media print{
   @page{size:letter;margin:9mm}
-  :root{--paper:#fff;--panel:#fff;color-scheme:light}
-  body{font-size:8.3px;line-height:1.28}
+  /* Keep the same print metrics offline. Split lists between rows, never inside a spell. */
+  :root{--paper:#fff;--panel:#fff;color-scheme:light;font-size:12px}
+  body{font:8.75px/1.17 Arial,sans-serif}
+  .stat{padding:3px}
+  .model p,li{margin-bottom:3px}
+  .row.inactive .name,.row.inactive .eff{opacity:1}
+  h1,h2,h3,.stat b,.big{font-family:Georgia,serif}
   main{max-width:none;padding:0;columns:2;column-gap:14px}
   h1{font-size:1.3rem;column-span:all} .sub{column-span:all}
   .stats{column-span:all;grid-template-columns:repeat(8,1fr);margin:4px 0 6px}
   h2{font-size:.95rem;margin:6px 0 3px;padding-bottom:2px;border-bottom-width:1px;break-after:avoid}
   h3{font-size:.85rem;margin:4px 0 2px;break-after:avoid}
   .topbar,#hp,.hpbox,#sim,.sim,#tracker,.track,.reset,#equipment,.eq,.printbtn,.note,details.rest,#acNote{display:none!important}
-  .rows,.model,dl.turn,.row{break-inside:avoid}
-  .row{padding:2px 5px} .eff{font-size:inherit} .chip{font-size:.65rem;padding:0 4px}
+  .model,dl.turn,.row,li{break-inside:avoid}
+  .row{padding:1px 5px} .eff{font-size:inherit;margin-top:1px} .chip{font-size:.65rem;padding:0 4px}
   .model{padding:5px 7px} dl.turn dt,dl.turn dd{padding:2px 6px}
   ul{margin:2px 0;padding-left:14px}
   a{color:inherit;text-decoration:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media screen{
+  #saveNotice{position:fixed;bottom:12px;left:5%;width:90%;z-index:5;white-space:normal;background:var(--panel);color:var(--warn)}
+}
+@media print{#saveNotice{display:none}}
 </style>
 
 <main>
+  <button type="button" class="btn" id="saveNotice" aria-live="assertive" hidden></button>
   <h1>Sol Starglance</h1>
   <p class="sub">Qualinesti high elf, artificer 6 (Armorer)</p>
 
@@ -492,7 +502,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
     <li><b>Faerie Fire</b> before the party's attack round gives everyone advantage.</li>
     <li><b>Bonus action spell rule:</b> cast Misty Step or Sanctuary and your only other spell that turn can be a 1-action cantrip.</li>
     <li><b>Concentration:</b> Caustic Brew, Faerie Fire and Detect Magic can't run together. Damage forces a CON save (+5), DC 10 or half the damage.</li>
-    <li><b>Light crossbow</b> has Loading: only one shot per turn even with Extra Attack. It is also two-handed, so not with your shield. Use the launcher instead.</li>
+    <li><b>Light crossbow</b> has Loading. You get one shot per action, bonus action or reaction, even with Extra Attack. It needs both hands. Use the launcher instead if you wield a shield.</li>
     <li><b>Ritual Caster</b> spells (Detect Magic, Identify) are ritual-only (+10 min, ritual book in hand) unless you also prepare them as artificer spells.</li>
     <li><b>Prepared:</b> you can prepare 8 (INT +5, half level 3), and all 8 are used: Absorb Elements, Aid, Alarm, Faerie Fire, Feather Fall, Grease, Sanctuary, Tasha's Caustic Brew. Armorer and Fey Touched spells don't count.</li>
     <li id="acNote"></li>
@@ -518,11 +528,66 @@ details.rest[open]>summary h2::before{content:"▾ "}
 </main>
 <script>
 (function(){
-  var KEY="sol-sheet-v1", state={};
-  try{ state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ state={}; }
-  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
-  state.used=state.used||{};
-  state.round=state.round||1;
+  // Compare the entire last snapshot so existing saves need no revision migration.
+  var KEY="sol-sheet-v1", state={}, saved=null, saving=false;
+  var saveNotice=document.getElementById("saveNotice");
+  function warnSave(message){
+    saveNotice.textContent=message;
+    saveNotice.hidden=false;
+  }
+  saveNotice.onclick=function(){ saveNotice.hidden=true; };
+  function commit(){
+    if(!saving) return;
+    saving=false;
+    try{
+      var latest=localStorage.getItem(KEY);
+      if(latest!==saved){
+        receive(latest);
+        warnSave("Another tab changed the sheet. Check the latest values and retry your edit.");
+        return;
+      }
+      var next=JSON.stringify(state);
+      localStorage.setItem(KEY,next);
+      saved=next;
+      saveNotice.hidden=true;
+    }catch(e){ warnSave("The browser could not save your edit. Keep this tab open."); }
+  }
+  function save(){
+    // Coalesce edits while waiting. The lock protects the read, comparison and write together.
+    if(saving) return;
+    saving=true;
+    if(!navigator.locks){ commit(); return; }
+    navigator.locks.request(KEY,commit).catch(function(){
+      saving=false;
+      warnSave("The browser could not lock the sheet. Keep this tab open and retry.");
+    });
+  }
+  function receive(raw){
+    var before=state, editing=eqAdd.dataset.editing;
+    var oldItem=editing&&eqById(editing);
+    loadSheet(raw);
+    if(before.round!==state.round||before.rests!==state.rests) resetTurn();
+    // renderHP leaves the focused field alone. Never let a stale edit undo another tab's change.
+    var field=document.activeElement||document.body;
+    var hpKey={hpCur:"cur",hpMax:"max",hpTemp:"temp"}[field.id];
+    if((hpKey && before.hp[hpKey]!==state.hp[hpKey]) || (field.id==="hhCur" && before.hhp!==state.hhp)){
+      field.value=hpKey ? state.hp[hpKey] : state.hhp;
+      warnSave("Another tab changed these hit points. Check the latest value before editing.");
+    }
+    if(editing && JSON.stringify(oldItem)!==JSON.stringify(eqById(editing))){
+      eqDone();
+      warnSave("Another tab changed this item. Open it again to edit the latest values.");
+    }
+    hpSay(""); $("hhMsg").textContent="";
+    refresh();
+  }
+  function syncSheet(){
+    if(saving) return;
+    try{
+      var latest=localStorage.getItem(KEY);
+      if(latest!==saved) receive(latest);
+    }catch(e){ warnSave("The browser could not read the saved sheet."); }
+  }
 
   // ---------- loadout ----------
   var INF=[
@@ -534,16 +599,11 @@ details.rest[open]>summary h2::before{content:"▾ "}
     {id:"sr",name:"Spell-Refueling Ring",desc:"On a ring (attunement). Action: recover one expended spell slot of 3rd level or lower. Once per dawn."}
   ];
   var INF_MAX=3;
-  if(!Array.isArray(state.inf)) state.inf=["hs"];
-  // Drop infusions Sol no longer knows (level 6 swapped out Enhanced Weapon; Boots of the Winding Path was briefly listed).
-  state.inf=state.inf.filter(function(id){ return INF.some(function(f){ return f.id===id; }); }).slice(0,INF_MAX);
-  if(!state.ew) state.ew="g";
-  if(typeof state.shield!=="boolean") state.shield=true;
   function on(id){ return state.inf.indexOf(id)>=0; }
   function HS(){ return on("hs"); }
+  function homuAlive(){ return HS() && state.hhp>0; }
   // Resistant Armor damage type, picked at the long rest when infusing.
   var RA_TYPES=["acid","cold","fire","force","lightning","necrotic","poison","psychic","radiant","thunder"];
-  if(RA_TYPES.indexOf(state.raType)<0) state.raType="fire";
   function RA(){ return on("ra"); }
   function MSH(){ return on("ms"); }
   // Infusions that can only sit on the armor (Sol has no robes for Mind Sharpener).
@@ -643,7 +703,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
     if(!raSel.options.length){ RA_TYPES.forEach(function(t){ raSel.add(new Option(t.charAt(0).toUpperCase()+t.slice(1),t)); }); raSel.onchange=function(){ state.raType=raSel.value; save(); refresh(); }; }
     raSel.value=state.raType;
     var hpRes=document.getElementById("hpRes"); hpRes.hidden=!RA();
-    hpRes.innerHTML=RA()?"<b>Resistant Armor:</b> halve "+state.raType+" damage (round down) before you enter it.":"";
+    hpRes.innerHTML=RA()?"<b>Resistant Armor:</b> Enter the full damage and choose "+raSel.selectedOptions[0].text+". The sheet halves it once and rounds down. Any type skips resistance.":"";
 
     var shSeg=document.getElementById("shSeg"); shSeg.innerHTML="";
     [[true,"Carried (+"+(on("ed")&&!edStuck()&&ed==="s"?"3 AC with Enhanced Defense":(on("rs")?"3 AC with Repulsion Shield":"2 AC"))+")"],[false,"None"]].forEach(function(o){
@@ -659,7 +719,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
       '<div class="weapon"><span class="name big">Thunder Gauntlets</span> <span class="chips"><span class="chip">Melee 5 ft</span><span class="chip">'+sg(g.atk)+'</span>'+ewTag(g)+'</span></div>'+
       '<p><span class="thunder">1d8'+sg(g.dmg)+' thunder</span>, two attacks per Attack action (≈'+Math.round(2*(4.5+g.dmg))+' dmg if both hit).</p>'+
       '<p>On hit: target has <b>disadvantage attacking anyone but you</b> until the start of your next turn.</p>'+
-      '<p><b>Defensive Field</b> (bonus action): gain 5 temp HP, replaces current temp HP. Lost if you doff the armor. 3 uses per long rest.</p>'+
+      '<p><b>Defensive Field</b> (bonus action): gain '+ARTIFICER_LEVEL+' temp HP, replacing your current temp HP. Lost if you doff the armor. 3 uses per long rest.</p>'+
       '<p class="note">Use when you\'re the one standing between an enemy and your squishier friends. Gauntlet hand must be empty'+(state.shield?"; shield stays in the other.":".")+'</p>';
     document.getElementById("m-i").innerHTML=
       '<div class="weapon"><span class="name big">Lightning Launcher</span> <span class="chips"><span class="chip">Range 90/300 ft</span><span class="chip">'+sg(i.atk)+'</span>'+ewTag(i)+'</span></div>'+
@@ -668,7 +728,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
       '<p class="note">Disadvantage if a hostile creature that can see you and isn\'t incapacitated is within 5 ft of you, or beyond 90 ft. Shortsword for close range: '+sg(sw.atk)+', 1d6'+sg(sw.dmg)+' piercing'+(sw.plus?" (Enhanced)":"")+'; drawing it is your free object interaction.</p>';
 
     // turn list
-    var bonus=["Defensive Field (Guardian)"]; if(HS()) bonus.push("command the homunculus"); bonus.push("Misty Step","Sanctuary");
+    var bonus=m==="g"?["Defensive Field (Guardian)"]:[]; if(homuAlive()) bonus.push("command the homunculus"); bonus.push("Misty Step","Sanctuary");
     var react=["Absorb Elements","Feather Fall"]; if(MSH()) react.push("Mind Sharpener"); if(on("rs")&&state.shield) react.push("Repulsion Shield push"); if(m==="g") react.push("opportunity attack (gauntlet)"); else if(hasSword()) react.push("opportunity attack (shortsword, if drawn)");
     document.getElementById("turnList").innerHTML=
       '<dt>Action</dt><dd>Attack (2 hits with '+(m==="g"?"gauntlets":"launcher")+'), <i>or</i> cast a spell / Mind Sliver, <i>or</i> Magical Tinkering, Dash, Dodge, Help.</dd>'+
@@ -717,20 +777,8 @@ details.rest[open]>summary h2::before{content:"▾ "}
     ["Alchemist's supplies",1],["Dungeoneer's pack",1],["Bedroll",1],["Black ink",1],["Quill",1],["Small knife",1],["Common clothes",1],
     ["Belt pouch",1],["Pearl (100 gp, Identify component)",1],["Letter from a dead colleague",1],
     ["Gold (gp)",94],["Silver (sp)",1],["Copper (cp)",5]];
-  // Seed once, merging by name so edits survive. The first equipment build seeded a guessed list
-  // (ids e1..e6); its made-up potion (e1) is dropped if still untouched.
-  if(!Array.isArray(state.eq)) state.eq=[];
-  if(!state.eqSeeded){
-    state.eq=state.eq.filter(function(x){ return !(x.id==="e1"&&x.name==="Potion of healing"&&x.qty===1&&x.kind==="heal"&&x.detail==="2d4 + 2"); });
-    var have={}; state.eq.forEach(function(x){ have[x.name.toLowerCase()]=1; });
-    EQ_SEED.forEach(function(x,i){ if(!have[x[0].toLowerCase()]) state.eq.push({id:"s"+i,name:x[0],qty:x[1],kind:"gear"}); });
-    state.eqSeeded=1;
-  }
   // Items gained after the sheet seed: added once per device, by name.
   var EQ_LATER=[["Forest trout",1]];
-  state.eqLater=state.eqLater||[];
-  EQ_LATER.forEach(function(x){ if(state.eqLater.indexOf(x[0])>=0) return; state.eqLater.push(x[0]);
-    if(!state.eq.some(function(y){ return y.name.toLowerCase()===x[0].toLowerCase(); })) state.eq.push({id:"l"+state.eqLater.length,name:x[0],qty:x[1],kind:"gear"}); });
   function hasItem(re){ return state.eq.some(function(x){ return x.qty>0&&re.test(x.name); }); }
   function hasSword(){ return hasItem(/shortsword/i); }
   // Magical Tinkering needs thieves' tools or any artisan's tools (Sol's: smith's, tinker's, alchemist's).
@@ -806,13 +854,19 @@ details.rest[open]>summary h2::before{content:"▾ "}
       row.appendChild(lab); row.appendChild(pips); box.appendChild(row);
     });
   }
-  document.getElementById("reset").addEventListener("click",function(){ endAid(); var keep={}; ["msc","rsc","src"].forEach(function(x){ if(state.used[x]) keep[x]=state.used[x]; }); state.used=keep; state.hp.cur=state.hp.max; state.hp.temp=0; state.hhp=HOMU_MAX; dropConc(); state.fx=[]; state.round=1; save(); renderTrack(); renderHP(); sim(); });
+  document.getElementById("reset").addEventListener("click",function(){
+    endAid();
+    var keep={};
+    ["msc","rsc","src"].forEach(function(k){ if(state.used[k]) keep[k]=state.used[k]; });
+    state.used=keep;
+    state.hp.cur=state.hp.max; state.hp.temp=0; state.hhp=HOMU_MAX;
+    dropConc(); state.fx=[]; state.round=1;
+    state.rests=(state.rests||0)+1;
+    resetTurn(); hpSay(""); $("hhMsg").textContent="";
+    save(); refresh();
+  });
   // ---------- hit points ----------
-  var HOMU_MAX=12; // 1 + INT 5 + artificer level 6
-  if(!state.hp||typeof state.hp.cur!=="number") state.hp={cur:45,max:45,temp:0};
-  // Level 6: +7 HP (fixed 1d8 average 5 + CON 2). Saves still at the level 5 max get the bump once.
-  if(!state.lvl){ if(state.hp.max===38){ state.hp.max=45; state.hp.cur+=7; } state.lvl=6; }
-  if(typeof state.hhp!=="number") state.hhp=HOMU_MAX;
+  var ARTIFICER_LEVEL=6, HOMU_MAX=1+5+ARTIFICER_LEVEL;
   var $=function(id){ return document.getElementById(id); };
   function num(v,def){ var n=parseInt(v,10); return isNaN(n)?def:n; }
   function setVal(id,v){ var el=$(id); if(document.activeElement!==el) el.value=v; }
@@ -826,23 +880,36 @@ details.rest[open]>summary h2::before{content:"▾ "}
     $("hpTmpBar").style.width=(100*h.temp/tot)+"%";
     setVal("hpCur",h.cur); setVal("hpMax",h.max); setVal("hpTemp",h.temp);
     $("homuHp").hidden=!HS();
+    $("hhHeal").disabled=$("hhDmg").disabled=!homuAlive();
     $("hhRead").textContent=state.hhp+" / "+HOMU_MAX;
     var hb=$("hhBar"); hb.style.width=(100*state.hhp/HOMU_MAX)+"%"; hb.className=state.hhp<=HOMU_MAX/4?"low":"";
     setVal("hhCur",state.hhp);
   }
   function hpSay(t){ $("hpMsg").innerHTML=t; }
+  function setCurrentHP(value){
+    var h=state.hp;
+    h.cur=Math.max(0,Math.min(h.max,value));
+    if(!h.cur) dropConc();
+  }
+  function endAid(){
+    if(!state.aid) return;
+    state.hp.max=Math.max(1,state.hp.max-state.aid);
+    setCurrentHP(state.hp.cur-state.aid);
+    state.aid=0;
+  }
   function damage(n){
     var h=state.hp, was=h.cur, fromTemp=Math.min(h.temp,n), rest=n-fromTemp, parts=[];
-    h.temp-=fromTemp; h.cur=Math.max(0,h.cur-rest);
+    var wasConcentrating=!!state.conc;
+    h.temp-=fromTemp; setCurrentHP(was-rest);
     // Instant death when the damage left after reaching 0 HP is at least the HP max (2014 PHB, Dropping to 0 Hit Points).
     var over=rest-was;
     parts.push("Took "+n+(fromTemp?" ("+fromTemp+" from temp HP)":"")+".");
-    if(h.cur>0&&state.conc) parts.push("<b>Concentration on "+e_(state.conc)+":</b> roll d20 + 5 vs DC "+Math.max(10,Math.floor(n/2))+"."+(MSH()?" Fail? Mind Sharpener can turn it into a success.":""));
+    if(n>0&&state.conc) parts.push("<b>Concentration on "+e_(state.conc)+":</b> roll d20 + 5 vs DC "+Math.max(10,Math.floor(n/2))+"."+(MSH()?" Fail? Mind Sharpener can turn it into a success.":""));
     if(h.cur===0&&rest>0){
       if(over>=h.max) parts.push("<b>Instant death:</b> "+(was===0?"the damage":over+" damage left after 0 HP")+" reaches your HP max ("+h.max+").");
       else if(was===0) parts.push("<b>Damage at 0 HP:</b> one death save failure, two if it was a critical hit.");
-      else parts.push("<b>0 HP:</b> unconscious, making death saves."+(state.conc?" Concentration ends.":""));
-      dropConc(); }
+      else parts.push("<b>0 HP:</b> unconscious, making death saves."+(wasConcentrating?" Concentration ends.":""));
+    }
     hpSay(parts.join(" "));
   }
   var DMG_TYPES=["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"];
@@ -851,19 +918,28 @@ details.rest[open]>summary h2::before{content:"▾ "}
     // Resistance halves the damage, rounded down (PHB: round down whenever you divide).
     if(RA()&&t&&t===state.raType){ var r=Math.floor(n/2); note=" Resistant Armor halved "+n+" "+t+" to "+r+"."; n=r; }
     damage(n); if(note) $("hpMsg").innerHTML+=note; $("hpAmt").value=""; $("hpType").value=""; save(); renderHP(); sim(); };
-  // Aid on yourself: +5 max and current HP until it ends (8 hours; a long rest ends it here).
-  function endAid(){ if(state.aid){ state.hp.max=Math.max(1,state.hp.max-state.aid); state.hp.cur=Math.min(state.hp.cur,state.hp.max); state.aid=0; } }
   function heal(n){ var was=state.hp.cur; state.hp.cur=Math.min(state.hp.max,state.hp.cur+n); return state.hp.cur-was; }
   $("hpHeal").onclick=function(){ var n=num($("hpAmt").value,0); if(n<=0) return; hpSay("Healed "+heal(n)+"."); $("hpAmt").value=""; save(); renderHP(); };
   $("hpTmpSet").onclick=function(){ var n=num($("hpAmt").value,-1); if(n<0) return; state.hp.temp=n; hpSay("Temp HP set to "+n+". Temp HP doesn't stack: when you gain new temp HP, you keep either the old or the new amount."); $("hpAmt").value=""; save(); renderHP(); };
-  $("hpCur").onchange=function(){ state.hp.cur=Math.max(0,Math.min(state.hp.max,num(this.value,state.hp.cur))); save(); renderHP(); };
-  $("hpMax").onchange=function(){ state.hp.max=Math.max(1,num(this.value,state.hp.max)); state.hp.cur=Math.min(state.hp.cur,state.hp.max); save(); renderHP(); };
+  $("hpCur").onchange=function(){ setCurrentHP(num(this.value,state.hp.cur)); save(); renderHP(); sim(); };
+  $("hpMax").onchange=function(){ state.hp.max=Math.max(1,num(this.value,state.hp.max)); setCurrentHP(state.hp.cur); save(); renderHP(); sim(); };
   $("hpTemp").onchange=function(){ state.hp.temp=Math.max(0,num(this.value,state.hp.temp)); save(); renderHP(); };
-  $("hhCur").onchange=function(){ state.hhp=Math.max(0,Math.min(HOMU_MAX,num(this.value,state.hhp))); save(); renderHP(); };
-  $("hhDmg").onclick=function(){ var n=num($("hhAmt").value,0); if(n<=0) return; state.hhp=Math.max(0,state.hhp-n); $("hhMsg").textContent=state.hhp===0?"At 0 HP it dies and vanishes, leaving its heart gem behind. Re-infuse it on a long rest.":"Took "+n+"."; $("hhAmt").value=""; save(); renderHP(); };
+  function setHomuHP(hp,message){
+    state.hhp=Math.max(0,Math.min(HOMU_MAX,hp));
+    $("hhMsg").textContent=state.hhp===0?"At 0 HP it dies and vanishes, leaving its heart gem behind. Re-infuse it on a long rest.":message;
+    save(); renderHP(); renderLoadout(); sim();
+  }
+  $("hhCur").onchange=function(){ setHomuHP(num(this.value,state.hhp),""); };
+  $("hhDmg").onclick=function(){
+    var n=num($("hhAmt").value,0); if(n<=0||!homuAlive()) return;
+    $("hhAmt").value=""; setHomuHP(state.hhp-n,"Took "+n+".");
+  };
   // phones: close the number keyboard once an HP action is applied
   document.querySelectorAll(".hpact .btn").forEach(function(b){ b.addEventListener("click",function(){ var a=document.activeElement; if(a&&a.tagName==="INPUT") a.blur(); }); });
-  $("hhHeal").onclick=function(){ var n=num($("hhAmt").value,0); if(n<=0) return; state.hhp=Math.min(HOMU_MAX,state.hhp+n); $("hhMsg").textContent="Healed. Casting Mending on it restores 2d6."; $("hhAmt").value=""; save(); renderHP(); };
+  $("hhHeal").onclick=function(){
+    var n=num($("hhAmt").value,0); if(n<=0||!homuAlive()) return;
+    $("hhAmt").value=""; setHomuHP(state.hhp+n,"Healed. Casting Mending on it restores 2d6.");
+  };
 
   function dots(k){ var m=MAX[k]||0, u=Math.min(m,state.used[k]||0); return "●".repeat(m-u)+"○".repeat(u); }
   function pinUpdate(){
@@ -876,9 +952,9 @@ details.rest[open]>summary h2::before{content:"▾ "}
     if(state.aid) x+='<span class="pc"><b>Aid +'+state.aid+' <button type="button" id="pinAid" aria-label="End Aid">✕</button></b><small>Max HP</small></span>';
     el.innerHTML=x;
     var c=$("pinConc"); if(c) c.onclick=function(){ dropConc(); save(); sim(); };
-    var a=$("pinAid"); if(a) a.onclick=function(){ endAid(); save(); renderHP(); };
+    var a=$("pinAid"); if(a) a.onclick=function(){ endAid(); save(); renderHP(); sim(); };
   }
-  $("printBtn").onclick=function(){ var d=$("rest"); var was=d.open; d.open=true; window.print(); d.open=was; };
+  $("printBtn").onclick=function(){ window.print(); };
   function refresh(){ refreshRes(); renderLoadout(); renderTrack(); renderHP(); renderEq(); sim(); }
 
   // ---------- turn simulator ----------
@@ -890,6 +966,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
   var LVNAME={free:"Free cast",1:"1st-level slot",2:"2nd-level slot"};
 
   var turn={}, out={}, cur=0;
+  function resetTurn(){ turn={}; out={}; cur=0; revealCard=false; }
 
   // Options per slot. Each: id, name, tags, lv (slot choices), free (free-cast key), fixed (resource key),
   // spell, leveled, conc, outcome (hit/miss tracking), card(lv) -> {rows:[[label,html]], notes:[]}
@@ -986,11 +1063,11 @@ details.rest[open]>summary h2::before{content:"▾ "}
     atk1:function(){ return atkOpts("atk1"); },
     atk2:function(){ return atkOpts("atk2"); },
     bonus:function(){ return [
-      HS()&&{id:"homu",name:"Command homunculus",tags:["it acts after you"],card:function(){ return {rows:[["Next","Pick its action in the Homunculus step."]],notes:["Without a command it only takes the Dodge action, unless you're incapacitated."]}; }},
-      {id:"df",name:"Defensive Field",tags:["Guardian","5 temp HP"],fixed:"df",guardOnly:true,card:function(){ return {rows:[["Roll","None."],["Gain", d("5 temp HP")]],notes:["Replaces any temp HP you have; doesn't stack.","Lasts until used up or a long rest. Lost if you doff the armor."]}; }},
+      homuAlive()&&{id:"homu",name:"Command homunculus",tags:["it acts after you"],card:function(){ return {rows:[["Next","Pick its action in the Homunculus step."]],notes:["Without a command it only takes the Dodge action, unless you're incapacitated."]}; }},
+      {id:"df",name:"Defensive Field",tags:["Guardian",ARTIFICER_LEVEL+" temp HP"],fixed:"df",guardOnly:true,card:function(){ return {rows:[["Roll","None."],["Gain", d(ARTIFICER_LEVEL+" temp HP")]],notes:["Replaces any temp HP you have; doesn't stack.","Lasts until used up or a long rest. Lost if you doff the armor."]}; }},
       {id:"misty",name:"Misty Step",tags:["teleport 30 ft"],lv:["free",2],free:"ms",spell:true,leveled:true,card:function(){ return {rows:[["Roll","None."],["Effect","Teleport up to 30 ft to a spot you can see."]],notes:["Escapes grapples and doesn't provoke opportunity attacks.","Your action can only be a cantrip this turn."]}; }},
       {id:"sanct",name:"Sanctuary",tags:["30 ft","WIS save"],lv:[1,2],spell:true,leveled:true,card:function(){ return {rows:[["Attackers roll", d("d20 + WIS save")+vs("your DC 16")],["Fail","Must pick a new target or lose the attack or harmful spell."]],notes:["1 min. Ends if the warded creature attacks, casts at an enemy, or deals damage.","Doesn't stop area effects. Your action can only be a cantrip this turn."]}; }},
-      {id:"none",name:"Nothing",tags:[],card:function(){ return {rows:[["Bonus action","Unused."]],notes:[(HS()?"Homunculus will Dodge. ":"")+(M()==="g"?"Consider Defensive Field if you're taking hits.":"")].filter(Boolean)}; }}
+      {id:"none",name:"Nothing",tags:[],card:function(){ return {rows:[["Bonus action","Unused."]],notes:[(homuAlive()?"Homunculus will Dodge. ":"")+(M()==="g"?"Consider Defensive Field if you're taking hits.":"")].filter(Boolean)}; }}
     ]; },
     homu:function(){
       var cmd = turn.bonus && turn.bonus.id==="homu";
@@ -1020,7 +1097,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
     {id:"atk1",label:"Attack 1",q:"First attack",when:function(){ return turn.action&&turn.action.id==="attack"; }},
     {id:"atk2",label:"Extra Attack",q:"Second attack",when:function(){ return turn.action&&turn.action.id==="attack"; }},
     {id:"bonus",label:"Bonus action",q:"What's your bonus action?"},
-    {id:"homu",label:"Homunculus",q:"What does the homunculus do?",when:function(){ return HS(); }},
+    {id:"homu",label:"Homunculus",q:"What does the homunculus do?",when:function(){ return homuAlive(); }},
     {id:"react",label:"Reaction",q:"What's your reaction for this round?"}
   ];
   function steps(){ return SLOTS.filter(function(s){ return !s.when || s.when(); }); }
@@ -1031,18 +1108,37 @@ details.rest[open]>summary h2::before{content:"▾ "}
     var n=0; Object.keys(turn).forEach(function(s){ if(s===except||!turn[s]) return; var o=findOpt(s,turn[s].id); if(o&&costKey(o,turn[s].lv)===key) n++; });
     return n;
   }
-  function left(key,except){ return MAX[key]-(state.used[key]||0)-pending(key,except); }
+  // The ring acts before the off-turn reaction. Only slots already spent qualify.
+  function refuelSlot(){ return state.used.s2 ? "s2" : (state.used.s1 ? "s1" : null); }
+  function left(key,except){
+    var recovered=turn.action&&turn.action.id==="refuel"&&refuelSlot()===key ? 1 : 0;
+    return MAX[key]-(state.used[key]||0)+recovered-pending(key,except);
+  }
   function lvOk(o,lv,slot){ var k=costKey(o,lv); return !k || left(k,slot)>0; }
   function whyDisabled(slot,o){
     if(o.fixed && left(o.fixed,slot)<=0) return "No uses left.";
+    if(o.id==="refuel"&&!refuelSlot()) return "No expended spell slot to recover.";
     if(o.id==="tinker" && !hasTinkerTools()) return "Needs thieves' or artisan's tools in your equipment.";
     if(o.lv && !o.lv.some(function(lv){ return lvOk(o,lv,slot); })) return "No spell slots left for this.";
     if(slot==="action" && o.leveled){ var b=turn.bonus&&findOpt("bonus",turn.bonus.id); if(b&&b.leveled) return b.name+" is your bonus action: only a cantrip as your action this turn."; }
     if(slot==="bonus" && o.leveled){ var a=turn.action&&findOpt("action",turn.action.id); if(a&&a.leveled) return a.name+" is your action: no bonus-action spell this turn."; }
     return null;
   }
+  function turnProblem(){
+    // Recheck the exact level and all other picks before applying any effects.
+    for(var slot of Object.keys(turn)){
+      var choice=turn[slot], o=findOpt(slot,choice.id);
+      if(!o) return "This option is no longer available. Review your turn.";
+      var why=whyDisabled(slot,o);
+      if(!why && o.lv && !lvOk(o,choice.lv,slot)){
+        why=choice.lv==="free" ? "No free cast left." : "No "+LVNAME[choice.lv]+" left.";
+      }
+      if(why) return o.name+": "+why;
+    }
+    return "";
+  }
   function clean(){
-    if(!HS()) { delete turn.homu; delete out.homu; }
+    if(!homuAlive()) { delete turn.homu; delete out.homu; }
     // drop choices that no longer apply
     if(!(turn.action&&turn.action.id==="attack")){ delete turn.atk1; delete turn.atk2; delete out.atk1; delete out.atk2; }
     if(turn.homu){ var ok=opts_("homu").some(function(o){ return o.id===turn.homu.id; }); if(!ok) delete turn.homu; }
@@ -1069,7 +1165,6 @@ details.rest[open]>summary h2::before{content:"▾ "}
     dodge:function(){ return {len:1,slots:["action"],text:"Until your next turn: attacks against you have disadvantage, your DEX saves have advantage."}; },
     absorb:function(lv){ return {len:1,text:"Resistance to the triggering type until your turn starts. First melee hit on your next turn: +"+lv+"d6 of that type."}; }
   };
-  if(!Array.isArray(state.fx)) state.fx=[];
   function dropConc(){ state.conc=null; state.fx=state.fx.filter(function(f){ return !f.conc; }); }
   // "1st: 3 · 2nd: 1 left" (and the free cast) on spell tiles, counting picks elsewhere this turn.
   function slotsLeft(o,sid){ var p=[];
@@ -1094,7 +1189,11 @@ details.rest[open]>summary h2::before{content:"▾ "}
 
   // Mobile: keep the part you're acting on in view (Back/Next are sticky at the bottom).
   var shownCur=-1, revealCard=false;
-  function topChrome(){ var j=document.querySelector(".jump"); return j ? j.offsetHeight : 0; }
+  var topbar=document.querySelector(".topbar");
+  function topChrome(){ return topbar.offsetHeight; }
+  function measureBar(){ document.documentElement.style.setProperty("--bar-height",topChrome()+"px"); }
+  if(window.ResizeObserver) new ResizeObserver(measureBar).observe(topbar);
+  else window.addEventListener("resize",measureBar);
   function smooth(){ return matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
   function keepInView(stepChanged){
     if(revealCard){
@@ -1138,6 +1237,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
     var curLi=elSteps.children[cur]; if(curLi) elSteps.scrollLeft=curLi.offsetLeft-12;
 
     elBack.disabled = cur===0;
+    elNext.disabled=false;
     if(cur===st.length){ renderSummary(st); elNext.textContent="End turn"; return; }
     var slot=st[cur], sid=slot.id, sel=turn[sid];
     elNext.textContent = cur+1<st.length ? (sel?"Next: ":"Skip to ")+st[cur+1].label : "Summary";
@@ -1215,6 +1315,9 @@ details.rest[open]>summary h2::before{content:"▾ "}
   }
   function renderSummary(st){
     var h='<h3>Turn summary</h3>';
+    var problem=turnProblem();
+    elNext.disabled=!!problem;
+    if(problem) h+='<p class="warn">'+e_(problem)+'</p>';
     h+='<ul class="summary">';
     st.forEach(function(s){
       var c=turn[s.id], txt='<small>—</small>';
@@ -1233,11 +1336,17 @@ details.rest[open]>summary h2::before{content:"▾ "}
 
   function itemUse(){ var c=turn.action, o=c&&findOpt("action",c.id), x=o&&o.item&&eqById(o.item); return x?{o:o,c:c,x:x}:null; }
   function endTurn(){
-    var iu=itemUse(), said=[];
+    if(turnProblem()){ sim(); return; }
+    var iu=itemUse(), said=[], spent=costs();
+    if(turn.action&&turn.action.id==="refuel"){
+      var rk=refuelSlot();
+      state.used[rk]--;
+      said.push("Spell-Refueling Ring: got back a "+(rk==="s2"?"2nd":"1st")+"-level slot.");
+    }
     if(iu){ iu.x.qty=Math.max(0,iu.x.qty-1);
       if(iu.x.kind==="heal"&&(iu.c.who||"self")==="self") said.push(iu.c.amt ? e_(iu.x.name)+": healed "+heal(iu.c.amt)+"." : e_(iu.x.name)+" used: enter what you rolled and tap Heal.");
       renderEq(); renderLoadout(); }
-    costs().forEach(function(k){ state.used[k]=Math.min(MAX[k],(state.used[k]||0)+1); });
+    spent.forEach(function(k){ state.used[k]=(state.used[k]||0)+1; });
     var R0=state.round;
     Object.keys(turn).forEach(function(s){
       var o=findOpt(s,turn[s].id); if(!o) return;
@@ -1247,23 +1356,58 @@ details.rest[open]>summary h2::before{content:"▾ "}
       state.fx=state.fx.filter(function(x){ return x.id!==o.id; });
       state.fx.push({id:o.id,base:o.name,name:o.name+(turn[s].lv&&turn[s].lv!=="free"&&turn[s].lv>1&&o.lv&&o.lv[0]!==turn[s].lv?" (2nd)":""),text:f.text,acid:!!f.acid,dice:f.dice||"",conc:!!o.conc,until:R0+f.len});
     });
-    if(turn.action&&turn.action.id==="refuel"){ var rk=(state.used.s2||0)>0?"s2":((state.used.s1||0)>0?"s1":null);
-      if(rk){ state.used[rk]--; said.push("Spell-Refueling Ring: got back a "+(rk==="s2"?"2nd":"1st")+"-level slot."); } else said.push("Spell-Refueling Ring: no spent slot to recover."); }
     Object.keys(turn).forEach(function(s){ if(turn[s].id==="aid"&&turn[s].self!==false&&!state.aid){ state.aid=5; state.hp.max+=5; state.hp.cur+=5; said.push("Aid: +5 max and current HP."); } });
-    if(turn.bonus&&turn.bonus.id==="df"){ state.hp.temp=5; said.push("Defensive Field: temp HP set to 5."); }
+    if(turn.bonus&&turn.bonus.id==="df"){ state.hp.temp=ARTIFICER_LEVEL; said.push("Defensive Field: temp HP set to "+state.hp.temp+"."); }
     if(said.length) hpSay(said.join(" "));
     state.round++;
     state.fx=state.fx.filter(function(f){ if(state.round>f.until){ if(f.conc&&state.conc===f.base) state.conc=null; return false; } return true; });
     save(); renderHP();
-    turn={}; out={}; cur=0;
+    resetTurn();
     renderTrack(); sim();
   }
   elBack.onclick=function(){ if(cur>0){ cur--; sim(); } };
   elNext.onclick=function(){ var st=steps(); if(cur===st.length){ endTurn(); } else { cur++; sim(); } };
-  document.getElementById("simNew").onclick=function(){ turn={}; out={}; cur=0; sim(); };
+  document.getElementById("simNew").onclick=function(){ resetTurn(); sim(); };
+
+  function loadSheet(raw){
+    saved=raw;
+    try{ state=JSON.parse(raw||"{}")||{}; }catch(e){ state={}; }
+    state.used=state.used||{};
+    state.round=state.round||1;
+    if(!Array.isArray(state.inf)) state.inf=["hs"];
+    // Drop infusions Sol no longer knows (level 6 swapped out Enhanced Weapon; Boots of the Winding Path was briefly listed).
+    state.inf=state.inf.filter(function(id){ return INF.some(function(f){ return f.id===id; }); }).slice(0,INF_MAX);
+    if(!state.ew) state.ew="g";
+    if(typeof state.shield!=="boolean") state.shield=true;
+    if(RA_TYPES.indexOf(state.raType)<0) state.raType="fire";
+    if(!Array.isArray(state.eq)) state.eq=[];
+    // Merge sheet items by name and remove only the untouched placeholder potion.
+    if(!state.eqSeeded){
+      state.eq=state.eq.filter(function(x){ return !(x.id==="e1"&&x.name==="Potion of healing"&&x.qty===1&&x.kind==="heal"&&x.detail==="2d4 + 2"); });
+      var have={}; state.eq.forEach(function(x){ have[x.name.toLowerCase()]=1; });
+      EQ_SEED.forEach(function(x,i){ if(!have[x[0].toLowerCase()]) state.eq.push({id:"s"+i,name:x[0],qty:x[1],kind:"gear"}); });
+      state.eqSeeded=1;
+    }
+    state.eqLater=state.eqLater||[];
+    EQ_LATER.forEach(function(x){ if(state.eqLater.indexOf(x[0])>=0) return; state.eqLater.push(x[0]);
+      if(!state.eq.some(function(y){ return y.name.toLowerCase()===x[0].toLowerCase(); })) state.eq.push({id:"l"+state.eqLater.length,name:x[0],qty:x[1],kind:"gear"}); });
+    if(!state.hp||typeof state.hp.cur!=="number") state.hp={cur:45,max:45,temp:0};
+    // Level 6: +7 HP (fixed 1d8 average 5 + CON 2). Saves still at the level 5 max get the bump once.
+    if(!state.lvl){ if(state.hp.max===38){ state.hp.max=45; state.hp.cur+=7; } state.lvl=ARTIFICER_LEVEL; }
+    if(typeof state.hhp!=="number") state.hhp=HOMU_MAX;
+    if(!Array.isArray(state.fx)) state.fx=[];
+    if(!state.hp.cur) dropConc();
+  }
+  try{ loadSheet(localStorage.getItem(KEY)); }
+  catch(e){ loadSheet(null); warnSave("This browser cannot access your saved sheet."); }
+  window.addEventListener("storage",function(e){ if(e.key===KEY||e.key===null) syncSheet(); });
+  window.addEventListener("pageshow",syncSheet);
+  // A reload can cancel a queued lock request. Flush only if the stored snapshot still matches.
+  window.addEventListener("pagehide",commit);
 
   // sample starting state so the first view shows a filled card
   turn.move={id:"move",lv:null};
   refresh();
+  measureBar();
 })();
 </script>

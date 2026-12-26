@@ -40,7 +40,7 @@ Other: Animal Handling +1, Athletics −1, History +5, Intimidation +1, Nature +
 | Thunder Gauntlets (Guardian) | +8 | 1d8+5 thunder | Melee. On hit, the target has disadvantage attacking anyone but you until your next turn. |
 | Lightning Launcher (Infiltrator) | +8 | 1d6+5 lightning | 90/300 ft. +1d6 lightning once per turn on a hit. |
 | Shortsword | +5 | 1d6+2 piercing | |
-| Light crossbow | +5 | 1d8+2 piercing | 80/320 ft. Loading, two-handed. |
+| Light crossbow | +5 | 1d8+2 piercing | 80/320 ft. Two-handed. Loading limits it to one shot per action, bonus action or reaction. |
 
 **Extra Attack:** 2 weapon attacks per Attack action.
 
@@ -79,7 +79,7 @@ Each object holds only one infusion, so Mind Sharpener, Resistant Armor and Enha
 **Artificer:** Magical Tinkering, Spellcasting (INT), Infuse Item, The Right Tool for the Job, Tool Expertise (level 6).
 
 **Armorer:** Arcane Armor (don or doff as an action, spellcasting focus, can't be removed against your will), Extra Attack.
-- Guardian: Thunder Gauntlets, Defensive Field (bonus action, 5 temp HP, 3 per long rest)
+- Guardian: Thunder Gauntlets, Defensive Field (bonus action, 6 temp HP, 3 per long rest)
 - Infiltrator: Lightning Launcher, Powered Steps (+5 ft speed), Dampening Field (advantage on Stealth)
 
 **Background (Sage):** Researcher (specialty: apprentice).

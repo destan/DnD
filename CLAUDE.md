@@ -5,9 +5,14 @@ Single-page D&D 5e cheatsheet + turn simulator for **Solethis "Sol" Starglance**
 ## Files
 
 - `src/cheatsheet.html` — the whole app (HTML + inline CSS + inline JS). It is an Artifact *body*: no `<!doctype>`, `<html>`, `<head>` or `<body>`; the host adds the skeleton at publish time. Keep it that way.
-- `src/cheatsheet-v2.html` — UI preview (2026-12-19) built beside the live page for the user to compare; served at https://dorukdestan.com/DnD/v2/. Same logic as `cheatsheet.html` plus: pinned status bar (`pinUpdate()`: HP, AC, slot dots, concentration, Aid), combat-first order with Loadout folded into `<details id="rest">` (summary `#restSum`), item-slot board (`#slotBoard`), typed damage (`#hpType`, Resistant Armor halves, rounded down), Aid on yourself (`state.aid`, ended by long rest or ✕), Spell-Refueling Ring restores a 2nd- then 1st-level slot on end turn, slots left on spell tiles (`slotsLeft()`), one-page print CSS. Until the user picks one, apply rule and data changes to both files.
+- `src/cheatsheet-v2.html` is the [UI preview](https://dorukdestan.com/DnD/v2/) from 2026-12-19. It shares the live page’s rules. Until the user chooses a layout, apply rule and data changes to both files.
+  - The preview puts combat first. Rest setup holds Loadout in `<details id="rest">` with a summary (`#restSum`) and an item-slot board (`#slotBoard`).
+  - `pinUpdate()` shows HP, AC, slot dots, concentration and Aid. Spell tiles show remaining slots through `slotsLeft()`.
+  - For matching damage types (`#hpType`), Resistant Armor halves the damage and rounds down. A long rest or ✕ ends Aid on Sol (`state.aid`).
+  - Print styles fit the sheet on one page.
 - `scripts/build.mjs` — wraps each body into `dist/index.html` and `dist/v2/index.html` for local preview/tests.
 - `tests/smoke.mjs` — Playwright smoke test against `dist/index.html` (or `PAGE=../dist/v2/index.html`; `npm test` runs it on both). `tests/smoke-v2.mjs` covers the v2-only features.
+- `tests/regression.mjs` checks both layouts on one simulated HTTPS origin. It uses `pdf-lib` to check the print page count and the fillable sheet.
 - `character-sheet.md` — the current character sheet as Markdown (level 6). Keep it in step with the PDF and the app when Sol changes.
 - `sheets/Solethis_6.pdf` — the current fillable PDF sheet (committed at the user's request). Infusions are listed in full under Additional Features & Traits on page 2 (8 pt). Keep it, the Markdown and the app in step.
 - `reference/` — gitignored, local only, never commit: `Solethis_5.pdf` (level 5 sheet) and `dragonlance-journal.txt` (session journal by Malakai). Not present in a fresh clone; ask the user if you need it.
@@ -17,7 +22,7 @@ Single-page D&D 5e cheatsheet + turn simulator for **Solethis "Sol" Starglance**
 ```sh
 npm install          # playwright, pinned to 1.56.1 (expects chromium_headless_shell-1194)
 npm run build        # -> dist/index.html
-npm test             # builds, then runs the smoke test
+npm test             # builds, then runs the smoke and regression tests
 ```
 
 Cloud sessions may preinstall a different Chromium build in `/opt/pw-browsers`, and the network blocks `npx playwright install`. On 2026-10-24 the preinstalled build was 1243. If the test reports a missing executable, point Playwright at the preinstalled build through a scratch folder:
@@ -56,7 +61,7 @@ On 2026-11-04 every rule in the app was checked against these sources.
 - Level 6 (2026-12-19, checked against `artificer` and `artificer:infusions`): PB still +3, slots still 4/2, infusions 6 known / 3 active, Tool Expertise (double PB on tool checks), prepared = INT 5 + 3 = 8. Armorer has no level 6 feature. HP max 45 (fixed 7: 5 + CON 2). The DM allowed a full infusion rebuild; the six known are Enhanced Defense, Homunculus Servant, Mind Sharpener, Resistant Armor, Repulsion Shield, Spell-Refueling Ring (Enhanced Weapon dropped). Saved states drop unknown infusion ids on load, and a save without `lvl` at 38 max HP gets +7 once.
 - Repulsion Shield sits on the shield: +1 AC while wielded, 4 charges (reaction after a melee hit: push up to 15 ft), 1d4 at dawn. With it on, Enhanced Defense must go on the armor; if the armor also holds Resistant Armor or Mind Sharpener, Enhanced Defense has nowhere to go (`edStuck()`), and the toggles block that combination.
 - Resistant Armor: resistance to one type (acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, thunder) chosen at infusion; `state.raType`, picked in Loadout, shown by HP and in the turn list.
-- Spell-Refueling Ring: action, recover one expended slot of 3rd level or lower, once per dawn. Sol's sheet lists no ring: the infusion list says so.
+- The Spell-Refueling Ring recovers one expended slot of 3rd level or lower as an action, once per dawn. The infusion list warns that Sol lacks a ring. At turn end, both layouts restore a spent 2nd-level slot if possible, otherwise a spent 1st-level slot. The simulator resolves the ring before the off-turn reaction.
 - Aid (2nd, PHB): up to 3 creatures within 30 ft, +5 HP max and current for 8 hours, no concentration.
 - Sheet numbers: spell DC 16, spell attack +8, PB +3, CON save +5, Stealth +5, Athletics −1, shortsword +5 1d6+2, base AC 18 (scale 14 + DEX 2 + shield 2).
 
@@ -70,7 +75,9 @@ On 2026-11-04 every rule in the app was checked against these sources.
 ## Code map (inside the `<script>`)
 
 - `state` persisted in `localStorage["sol-sheet-v1"]` (per device): `model`, `inf[]`, `ew`, `edOn` (Enhanced Defense target `a`|`s`, user choice), `shield`, `used{}` (resource pips), `round`, `conc`, `fx[]` (ongoing effects), `hp{cur,max,temp}`, `hhp`, `eq[]` (equipment `{id,name,qty,kind:gear|heal|use,detail}`), `eqSeeded` (sheet items merged in once, by name), `eqLater` (names from `EQ_LATER`, items gained in play, added once to existing saves: add new loot there), `raType`, `lvl`.
+- Both layouts share the save, including `aid` (HP bonus) and `rests` (long rest count). `syncSheet()` reads changes from other tabs. `commit()` checks the last saved value before writing. A long rest clears pending turns across tabs.
 - Loadout: `INF`, `W()`, `armorHolder()`/`edOn()`/`edAC()`/`infConflict()` (one infusion per object), `blockBtn()` (reason inside a disabled button), `renderLoadout()`; tracker: `refreshRes()`, `renderTrack()`; HP: `renderHP()`, `damage()`.
 - Simulator: `OPTS[slot]()` option factories, `SLOTS` (with `when`), `whyDisabled()`, `sim()`, `renderSummary()`, `endTurn()`.
+- `turnProblem()` checks the selected spell levels and resource costs before the simulator applies the turn.
 - Equipment: `renderEq()`, `eqEdit()`/`eqDone()` (editing reuses the add form), `hasItem(re)` (smith's tools warning in the model note; `hasSword()` gates the Shortsword attack and Enhanced Weapon choice); `itemOpts()` adds one action option per heal/use item with qty > 0; `endTurn()` decrements it and applies a self-heal roll (`turn.action.who/amt`). Seed inventory = the sheet's "Equipment" form field. The PDF is a fillable form: read its filled fields with pypdf (`PdfReader(path).get_fields()`), not as page text. `eqSeeded` blocks re-seeding, so items added to `EQ_SEED` later reach only devices with no saved state.
 - Ongoing effects: `LAST[optionId](lv)` → `{len, text, acid, dice}`; created in `endTurn()`, pruned when `state.round > until`; `dropConc()` clears concentration effects.

@@ -4,10 +4,11 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node tests/smoke.mjs && PAGE=../dist/v2/index.html node tests/smoke.mjs && node tests/smoke-v2.mjs",
+    "test": "node tests/smoke.mjs && PAGE=../dist/v2/index.html node tests/smoke.mjs && node tests/smoke-v2.mjs && node --test tests/regression.mjs",
     "pretest": "npm run build"
   },
   "devDependencies": {
+    "pdf-lib": "1.17.1",
     "playwright": "1.56.1"
   }
 }
