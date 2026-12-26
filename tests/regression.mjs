@@ -52,6 +52,104 @@ function check(url, label, scenario) {
 }
 
 for (const url of [root, preview]) {
+  check(url, "Phone navigation and turn choices fit without sideways scrolling", async ({ p, click, step, pick, cast }) => {
+    await p.setViewportSize({ width: 320, height: 740 });
+    await p.emulateMedia({ colorScheme: "dark" });
+    await cast("ff");
+    if (url === preview) await cast("aid");
+    await p.fill("#hpAmt", "16");
+    await click("#hpTmpSet");
+    await click('.jump a[href="#sim"]');
+    await step("Action");
+    await pick("attack");
+    for (const width of [320, 390, 768, 1180]) {
+      await p.setViewportSize({ width, height: 740 });
+      const overflow = await p.evaluate(() => {
+        const controls = document.querySelectorAll("body, .jump, .jump a, #pin, #pin a, .hpbox, .steps, .opts, .slotb");
+        return Array.from(controls).filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.className || el.tagName);
+      });
+      assert.deepEqual(overflow, [], "Overflow at " + width + " px in " + overflow.join(", "));
+    }
+    await p.setViewportSize({ width: 320, height: 740 });
+    if (url === preview) {
+      for (const id of ["pinAid", "pinConc"]) {
+        const box = await p.locator("#" + id).boundingBox();
+        assert.ok(box && box.x >= 0 && box.x + box.width <= 320 && box.width >= 32 && box.height >= 32);
+      }
+    }
+    await click('.jump a[href="#tracker"]');
+    await p.waitForSelector('.jump a[href="#tracker"][aria-current="location"]');
+    assert.match(await p.textContent("#track .trow"), /3 of 4 left/);
+    await click('[aria-label="1st-level slots 2 available"]');
+    assert.match(await p.textContent("#track .trow"), /2 of 4 left/);
+    assert.equal(await p.getAttribute(":focus", "aria-label"), "1st-level slots 2 used");
+  });
+
+  check(url, "HP actions reject missing and fractional amounts but accept zero temp HP", async ({ p, click, text }) => {
+    await click("#hpDmg");
+    assert.ok(await p.locator("#hpAmt:invalid").count());
+    assert.equal(await p.getAttribute(":focus", "id"), "hpAmt");
+    await p.fill("#hpAmt", "1.5");
+    await click("#hpDmg");
+    assert.equal(await text("#hpStat"), "45/45");
+    await p.fill("#hpAmt", "4");
+    await click("#hpTmpSet");
+    assert.equal(await text("#hpStat"), "45+4/45");
+    await p.fill("#hpAmt", "0");
+    await click("#hpTmpSet");
+    assert.equal(await text("#hpStat"), "45/45");
+  });
+
+  check(url, "Undo restores HP and concentration once and persists the correction", async ({ cast, damage, click, text, p }) => {
+    await cast("ff");
+    await damage(45);
+    assert.equal(await text("#simConc"), "");
+    await click("#undo");
+    assert.equal(await p.locator("#undo").count(), 0);
+    await p.reload();
+    assert.equal(await text("#hpStat"), "45/45");
+    assert.match(await text("#simConc"), /Faerie Fire/);
+    await damage(4);
+    await damage(7);
+    await click("#undo");
+    assert.equal(await text("#hpStat"), "41/45");
+  });
+
+  check(url, "Undoing a long rest restores the round, slots and companion HP", async ({ p, click, cast, text }) => {
+    await cast("ff");
+    await p.fill("#hhAmt", "3");
+    await click("#hhDmg");
+    await click("#reset");
+    assert.equal(await text("#simRound"), "Round 1");
+    await click("#undo");
+    assert.equal(await text("#simRound"), "Round 2");
+    assert.match(await text("#hhRead"), /^9 /);
+    assert.match(await text("#simConc"), /Faerie Fire/);
+    assert.match(await text("#track .trow"), /3 of 4 left/);
+  });
+
+  check(url, "Search narrows the equipment list without changing the loadout", async ({ p, click, text, pick, step }) => {
+    await p.setViewportSize({ width: 390, height: 844 });
+    if (url === preview) await click("#rest summary");
+    await click('[data-m="i"]');
+    await p.fill("#eqSearch", "bOLTs");
+    assert.equal(await p.locator(".eqrow:visible").count(), 1);
+    assert.match(await text("#eqCount"), /^1 of /);
+    await step("Action");
+    await pick("attack");
+    await step("Attack 1");
+    assert.ok(await p.isVisible('.opt[data-o="sword"]'));
+    await p.fill("#eqSearch", "shortsword");
+    await click('[aria-label="Remove Shortsword"]');
+    assert.ok(await p.isVisible("#eqEmpty"));
+    assert.equal(await p.locator('.opt[data-o="sword"]').count(), 0);
+    await click("#undo");
+    assert.ok(await p.isVisible('[aria-label="Edit Shortsword"]'));
+    assert.ok(await p.isVisible('.opt[data-o="sword"]'));
+    await p.reload();
+    assert.ok(await p.isVisible('[aria-label="Edit Shortsword"]'));
+  });
+
   check(url, "Defensive Field grants 6 temporary HP at level 6", async ({ step, pick, end, text }) => {
     await step("Bonus action");
     await pick("df");
@@ -184,6 +282,7 @@ check(preview, "A tracker change in a second tab preserves HP", async ({ context
   await second.locator("#hpStat").filter({ hasText: "33/45" }).waitFor();
   await pip.click();
   await p.waitForSelector('[aria-label="1st-level slots 1 used"]');
+  assert.equal(await p.locator("#undo").count(), 0, "A remote save retires the previous undo");
   await p.reload();
   assert.equal(await text("#hpStat"), "33/45");
 });
