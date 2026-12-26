@@ -52,6 +52,28 @@ function check(url, label, scenario) {
 }
 
 for (const url of [root, preview]) {
+  check(url, "Phone screens start with stats and fit both sets of HP controls", async ({ p, click }) => {
+    assert.equal(await p.locator("header").count(), 0);
+    for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
+      await p.setViewportSize({ width, height });
+      const stats = await p.locator(".stats").boundingBox();
+      assert.equal(stats.y, 0);
+      assert.equal(await p.locator(".stats .stat:visible").count(), 6);
+      const controls = await p.locator(".hpbox input, .hpbox select, .hpbox button").evaluateAll(els =>
+        els.map(el => ({ id: el.id, rect: el.getBoundingClientRect().toJSON() }))
+      );
+      for (const { id, rect } of controls) {
+        assert.ok(rect.height >= 44 && rect.width >= 44, id + " has a small touch target at " + width);
+        assert.ok(rect.bottom <= height && rect.left >= 0 && rect.right <= width, id + " is offscreen at " + width);
+      }
+    }
+    const position = () => p.locator(".sim .nav").evaluate(el => getComputedStyle(el).position);
+    assert.equal(await position(), "static");
+    await click('.jump a[href="#sim"]');
+    await p.waitForSelector('.jump a[href="#sim"][aria-current="location"]');
+    assert.equal(await position(), "sticky");
+  });
+
   check(url, "Phone navigation and turn choices fit without sideways scrolling", async ({ p, click, step, pick, cast }) => {
     await p.setViewportSize({ width: 320, height: 740 });
     await p.emulateMedia({ colorScheme: "dark" });
@@ -386,6 +408,7 @@ check(preview, "Section links clear the pinned bar as it grows", async ({ click,
 
 check(preview, "The print sheet fits on one page without web fonts", async ({ p }) => {
   await p.emulateMedia({ media: "print" });
+  assert.ok(await p.getByRole("heading", { name: "Sol Starglance" }).isVisible());
   assert.ok(await p.getByText("Prepared:", { exact: true }).isVisible());
   for (const format of ["Letter", "A4"]) {
     const pdf = await PDFDocument.load(await p.pdf({ format }));
