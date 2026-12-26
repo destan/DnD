@@ -23,7 +23,7 @@
 }
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 "Alegreya Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+main{--gutter:clamp(10px,3vw,16px);max-width:860px;margin:0 auto;padding:0 max(var(--gutter),env(safe-area-inset-right)) 48px max(var(--gutter),env(safe-area-inset-left))}
 button,input,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:"Alegreya",Georgia,serif;margin:0;line-height:1.15;text-wrap:balance}
 h1{font-size:1.75rem;font-weight:800}
@@ -36,7 +36,7 @@ p{margin:0 0 8px}
 .stat b{display:block;font:800 1.15rem/1.1 "Alegreya",Georgia,serif}
 .stat span{display:block;font-size:.74rem;line-height:1.2;color:var(--muted)}
 .switch{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;margin:4px 0 12px}
-.switch button{flex:1;min-height:40px;border:0;background:none;color:var(--ink);font:700 1rem "Alegreya Sans",sans-serif;padding:8px 6px;border-radius:999px;cursor:pointer}
+.switch button{flex:1;min-height:44px;border:0;background:none;color:var(--ink);font:700 1rem "Alegreya Sans",sans-serif;padding:8px 6px;border-radius:999px;cursor:pointer}
 .switch button[aria-pressed="true"]{background:var(--verd);color:var(--panel)}
 button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .model{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--verd);border-radius:6px;padding:12px 14px}
@@ -63,11 +63,10 @@ li{margin-bottom:6px}
 .note{font-size:.9rem;color:var(--muted);margin-top:6px}
 /* tracker */
 .track{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 12px}
-.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
 .trow:first-child{border-top:0}
-.pips{display:flex;gap:8px;flex-wrap:wrap}
-.pip{width:32px;height:32px;border-radius:50%;border:2px solid var(--verd);background:var(--verd);cursor:pointer;padding:0}
-.pip[aria-pressed="true"]{background:none;border-color:var(--line)}
+.pips{display:flex;gap:2px}
+.pip{width:32px;height:44px;border:0;border-radius:50%;padding:0;background:none;display:grid;place-items:center;cursor:pointer}
 .btn{min-height:44px;border:1px solid var(--brass);background:none;color:var(--brass);font:700 .95rem "Alegreya Sans",sans-serif;padding:8px 14px;border-radius:6px;cursor:pointer}
 .btn.solid{background:var(--verd);border-color:var(--verd);color:var(--panel)}
 .btn:disabled{opacity:.4;cursor:default}
@@ -75,24 +74,15 @@ li{margin-bottom:6px}
 
 /* hit points */
 .statlink{color:inherit;text-decoration:none}
-.statlink:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
-.hpbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 12px}
-.hpwho{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:8px}
-.hpwho:first-child{border-top:0}
-.hphead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .hpread{font:800 1.15rem "Alegreya",Georgia,serif;font-variant-numeric:tabular-nums}
 .meter{position:relative;height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex}
 .meter i{display:block;height:100%;background:var(--verd)}
 .meter i.low{background:var(--warn)}
 .meter i.tmp{background:var(--brass)}
-.hpfields{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.hpfields label{display:grid;gap:2px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hpfields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .hpbox input{min-height:44px;width:100%;min-width:0;font:700 1.05rem "Alegreya Sans",sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-variant-numeric:tabular-nums}
 .hpbox input:focus-visible{outline:3px solid var(--brass);outline-offset:1px}
-.hpact{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.hpact input{grid-column:1/-1}
-#homuHp .hpact{grid-template-columns:1fr 1fr}
-#homuHp .hpact input{grid-column:auto}
+.hpact{display:grid}
 .hpmsg{margin:0;font-size:.9rem;color:var(--muted)}
 .hpmsg:empty{display:none}
 .hpmsg b{color:var(--warn)}
@@ -128,7 +118,7 @@ li{margin-bottom:6px}
 .chip.off{background:none;border:1px solid var(--line);color:var(--muted)}
 .row.inactive .name,.row.inactive .eff{opacity:.55}
 .lrow button .whyin{display:block;font-weight:400;font-size:.72rem;color:var(--warn)}
-.lrow button.blocked:disabled{opacity:.7}
+.lrow button.blocked:disabled{opacity:1}
 .lmsg{grid-column:1/-1;margin:0;font-size:.85rem;color:var(--muted)}
 .lmsg:empty{display:none}
 .lmsg b{color:var(--warn)}
@@ -139,11 +129,10 @@ li{margin-bottom:6px}
 .simhead .meta{display:block;font-size:.85rem;color:var(--muted)}
 .conc{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;border:1px solid var(--brass);color:var(--brass);border-radius:4px;padding:1px 4px 1px 8px}
 .conc button{min-width:36px;min-height:36px;border:0;background:none;color:inherit;font:700 .8rem "Alegreya Sans",sans-serif;cursor:pointer;padding:2px 4px}
-.steps{position:relative;display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;gap:5px;padding:10px 12px;border-bottom:1px solid var(--line);list-style:none;margin:0}
-.steps::-webkit-scrollbar{display:none}
-.steps li{margin:0;flex:none;scroll-snap-align:start;scroll-margin-left:12px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px;border-bottom:1px solid var(--line);list-style:none;margin:0}
+.steps li{margin:0;min-width:0}
 .steps button{min-height:44px;justify-content:center;display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:4px 9px;cursor:pointer;font:700 .85rem/1.2 "Alegreya Sans",sans-serif;text-align:left}
-.steps button small{font-weight:400;font-size:.72rem;color:var(--muted);max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps button small{font-weight:400;font-size:.8rem;color:var(--muted);max-width:100%;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .steps button.done{border-color:var(--verd)}
 .steps button.done small{color:var(--verd)}
 .steps button[aria-current="step"]{background:var(--verd);border-color:var(--verd);color:var(--panel)}
@@ -151,18 +140,16 @@ li{margin-bottom:6px}
 .panel{padding:12px}
 .panel h3{margin:0 0 8px;color:var(--ink)}
 .panel .hint{font-size:.9rem;color:var(--muted);margin:-4px 0 10px}
-.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .opt{min-height:48px;position:relative;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:7px 9px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}
 .opt b{font-weight:700;font-size:.95rem}
 .opt span{font-size:.74rem;color:var(--muted)}
 .opt[aria-pressed="true"]{border-color:var(--verd);background:var(--verd-soft);box-shadow:inset 0 0 0 1px var(--verd)}
-.opt:disabled{opacity:.55;cursor:not-allowed}
-.opt:disabled b{opacity:.7}
+.opt:disabled{cursor:not-allowed}
 .opt .whyin{color:var(--warn)}
 .opt.cantrip{border-left:4px solid var(--verd)}
 .opt.spell{border-left:4px solid var(--brass)}
-.opt.cantrip b,.opt.spell b{padding-right:3.6em}
-.opt em{position:absolute;top:7px;right:7px;font:700 .64rem/1.5 "Alegreya Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:0 5px;border-radius:3px}
+.opt em{align-self:flex-start;font:700 .64rem/1.5 "Alegreya Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:0 5px;border-radius:3px}
 .opt.cantrip em{color:var(--verd);border:1px solid var(--verd)}
 .opt.spell em{background:var(--brass);color:var(--panel)}
 .ogrp{grid-column:1/-1;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
@@ -170,7 +157,7 @@ li{margin-bottom:6px}
 .card{margin-top:12px;border-top:2px solid var(--brass);padding-top:10px}
 .card h4{font:800 1.1rem "Alegreya",Georgia,serif;margin:0 0 8px}
 .seg{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
-.seg button{min-height:40px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 13px;font:700 .82rem "Alegreya Sans",sans-serif;cursor:pointer}
+.seg button{min-height:44px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 13px;font:700 .82rem "Alegreya Sans",sans-serif;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--panel)}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 dl.roll{display:grid;grid-template-columns:1fr;gap:0;margin:0;align-items:baseline}
@@ -184,6 +171,8 @@ dl.roll dd{margin:0 0 8px}
 .why{font-size:.85rem;color:var(--warn);margin-top:8px}
 .nav{position:sticky;bottom:0;z-index:1;display:flex;justify-content:space-between;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel)}
 .nav #simNext{flex:1}
+/* Keep the step controls below the choices until the simulator is in view. */
+main:has(.jump a[aria-current]:not([href="#sim"])) .nav{position:static}
 .summary{margin:0;padding:0;list-style:none}
 .summary li{display:grid;grid-template-columns:1fr;gap:0;padding:6px 0;border-top:1px solid var(--line);margin:0}
 .summary li:first-child{border-top:0}
@@ -201,60 +190,74 @@ dl.roll dd{margin:0 0 8px}
 .qty button{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;font:700 1rem "Alegreya Sans",sans-serif;cursor:pointer;padding:0 8px}
 .qty button.del{color:var(--warn);margin-left:4px}
 .qty b{min-width:2em;text-align:center;font-variant-numeric:tabular-nums}
-.eqadd{display:grid;grid-template-columns:1fr 5em;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.eqadd{display:grid;grid-template-columns:minmax(0,1fr) 5em;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
 .eqadd>*{grid-column:1/-1}
 .eqbtns{display:flex;gap:6px}.eqbtns .btn{flex:1}.eqbtns [hidden]{display:none}
-.eqadd #eqName{grid-column:1/2}.eqadd #eqQty{grid-column:2/3}
+.eqadd [for="eqName"]{grid-column:1/2}.eqadd [for="eqQty"]{grid-column:2/3}
 .eqadd input,.eqadd select,input.amt{min-height:44px;min-width:0;width:100%;font:700 1rem "Alegreya Sans",sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 input.amt{width:6em;vertical-align:middle}
 .eqadd input:focus-visible,.eqadd select:focus-visible,input.amt:focus-visible{outline:3px solid var(--brass);outline-offset:1px}
 .opt.item{border-left:4px solid var(--force)}
 /* sticky section bar */
-:root{scroll-padding-top:56px}
+:root{scroll-padding-top:calc(var(--bar-height,96px) + 6px)}
 @media (prefers-reduced-motion:no-preference){ :root{scroll-behavior:smooth} }
-.jump{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:6px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
-.jump::-webkit-scrollbar{display:none}
-.jump a{flex:none;display:flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font:700 .85rem "Alegreya Sans",sans-serif;white-space:nowrap}
-.jump a b{font-variant-numeric:tabular-nums;color:var(--verd)}
+.jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:flex;align-items:stretch;justify-content:space-between;margin:0 calc(-1 * var(--gutter));padding:0 3px;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 4px 8px #112c240c}
+.jump a{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:44px;padding:2px 1px;color:var(--muted);text-decoration:none;font:700 clamp(.78rem,3.8vw,.9rem)/1.1 "Alegreya Sans",sans-serif;text-align:center}
+.jump a[aria-current]{color:var(--verd);box-shadow:inset 0 -3px var(--verd);background:var(--verd-soft)}
+.jump a b{font-size:clamp(.7rem,3.3vw,.8rem);font-variant-numeric:tabular-nums;color:var(--verd)}
 .jump a b.low{color:var(--warn)}
-.jump a:focus-visible{outline:3px solid var(--brass);outline-offset:1px}
+.jump a:focus-visible{outline:3px solid var(--brass);outline-offset:-3px}
+@media screen{.wide{display:none}}
+@media(hover:hover){.jump a:hover{color:var(--verd);background:var(--verd-soft)}}
+@media(min-width:600px){
+  .jump{padding:0 10px}
+  .jump a{flex-direction:row;gap:5px;font-size:.95rem;padding:3px 4px}
+  .jump a b{font-size:inherit}
+  .wide{display:inline}
+  .compact{display:none}
+}
 /* wider screens: enhance from the mobile base */
 @media (min-width:480px){
-  main{padding-top:18px}
-  h1{font-size:2rem}
-  .stat b{font-size:1.35rem}
   dl.turn{grid-template-columns:auto 1fr} dl.turn dt{padding-bottom:9px} dl.turn dd{border-top:1px solid var(--line);padding-top:9px}
   dl.turn dd:first-of-type{border-top:0}
-  .hpact{grid-template-columns:minmax(4.5em,1fr) auto auto auto} .hpact input{grid-column:auto}
-  #homuHp .hpact{grid-template-columns:minmax(3.5em,.7fr) minmax(4.5em,1fr) auto auto}
   .lrow{grid-template-columns:9.5em 1fr;gap:10px}
-  .steps{flex-wrap:wrap;overflow-x:visible}
   .opts{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   dl.roll{grid-template-columns:max-content 1fr;gap:6px 14px} dl.roll dd{margin-bottom:0}
   .summary li{grid-template-columns:8.5em 1fr;gap:10px}
+}
+@media (min-width:640px){
   .nav{position:static;padding-bottom:10px}
   .nav #simNext{flex:none}
-  .eqadd{grid-template-columns:1fr 5em 11em auto}
-  .eqadd>*{grid-column:auto}.eqadd #eqName,.eqadd #eqQty{grid-column:auto}
+  .eqadd{grid-template-columns:minmax(0,1fr) 5em 11em auto}
+  .eqadd>*{grid-column:auto}
   .eqadd #eqDetail{grid-column:1/4}
 }
 /* mouse/trackpad: tighten the touch-sized targets */
-@media (hover:hover) and (pointer:fine){
+@media (min-width:700px) and (hover:hover) and (pointer:fine){
   .btn,.hpbox input,.steps button{min-height:36px} .opt,.switch button,.toggles button,.seg button{min-height:0}
-  .pip{width:26px;height:26px}
 }
 /* ---- v2 ---- */
-.topbar{position:sticky;top:0;z-index:3;margin:10px -16px 0;padding:6px 16px 0;background:var(--paper);border-bottom:1px solid var(--line)}
-.topbar .jump{position:static;margin:0 -16px;border-bottom:0}
-.pin{display:flex;gap:6px;align-items:stretch;overflow-x:auto;scrollbar-width:none}
-.pin::-webkit-scrollbar{display:none}
-.pin a,.pin span.pc{flex:none;display:flex;flex-direction:column;justify-content:center;min-width:56px;padding:3px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;text-align:center}
-.pin b{font:800 1.05rem/1.1 "Alegreya",Georgia,serif;font-variant-numeric:tabular-nums}
-.pin small{font-size:.68rem;color:var(--muted);line-height:1.2}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;margin:0 calc(-1 * var(--gutter));background:var(--panel)}
+.topbar .jump{position:static;margin:0}
+.pin{display:grid;grid-template-columns:1.25fr .8fr 1fr 1fr;gap:4px;padding:4px var(--gutter);border-bottom:1px solid var(--line)}
+.pin a,.pin .pc{display:flex;align-items:center;justify-content:center;border-radius:6px;text-align:center;min-height:44px}
+.pin a{min-width:0;flex-direction:column;overflow-wrap:anywhere;text-decoration:none;color:var(--ink);background:var(--paper)}
+.pin b{font:800 clamp(.94rem,4.2vw,1.05rem)/1.1 "Alegreya",Georgia,serif;font-variant-numeric:tabular-nums}
+.pin small{font-size:.77rem;color:var(--muted);line-height:1.2}
 .pin .low b{color:var(--warn)}
 .pin .dots{letter-spacing:1px;color:var(--verd)}
-.pin .pc.conc{border-color:var(--brass)}
-.pin button{border:0;background:none;color:var(--muted);cursor:pointer;font:700 .8rem "Alegreya Sans",sans-serif;padding:0 2px}
+.pin .pc{display:grid;grid-column:span 2;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:3px;overflow-wrap:anywhere;color:var(--ink);background:var(--verd-soft)}
+.pin .pc.conc{color:var(--brass);border-color:var(--brass);background:var(--panel)}
+.pin .pc b{font:700 clamp(.87rem,3.8vw,.95rem)/1.1 "Alegreya Sans",sans-serif;align-self:end}
+.pin .pc small{align-self:start;font-size:.75rem}
+.pin .pc:only-of-type{grid-column:1/-1}
+#simConc{display:none}
+.pin button{grid-column:2;grid-row:1/3;align-self:stretch;min-width:44px;border:0;border-left:1px solid var(--line);background:none;color:inherit;cursor:pointer;font:700 .9rem "Alegreya Sans",sans-serif;padding:0 4px}
+@media(min-width:700px){
+  .pin{display:flex;gap:6px}
+  .pin a{flex:1}
+  .pin .pc{flex:1.7}
+}
 details.rest{margin-top:30px}
 details.rest>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;border-bottom:2px solid var(--brass);padding-bottom:6px;margin-bottom:10px}
 details.rest>summary::-webkit-details-marker{display:none}
@@ -262,7 +265,8 @@ details.rest>summary h2{margin:0;padding:0;border:0}
 details.rest>summary h2::before{content:"▸ ";color:var(--brass)}
 details.rest[open]>summary h2::before{content:"▾ "}
 .restsum{color:var(--muted);font-size:.9rem}
-.slotb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}
+.slotb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 4px;overflow-wrap:anywhere}
+@media(min-width:640px){.slotb{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .slotb div{border:1px dashed var(--line);border-radius:8px;padding:6px 6px 7px;text-align:center;min-height:58px;background:var(--paper)}
 .slotb div.full{border:1px solid var(--verd);background:var(--verd-soft)}
 .slotb div.bad{border:2px solid var(--warn)}
@@ -274,32 +278,170 @@ details.rest[open]>summary h2::before{content:"▾ "}
 .printbtn{margin-top:16px}
 @media print{
   @page{size:letter;margin:9mm}
-  :root{--paper:#fff;--panel:#fff;color-scheme:light}
-  body{font-size:8.3px;line-height:1.28}
+  /* Keep the same print metrics offline. Split lists between rows, never inside a spell. */
+  :root{--paper:#fff;--panel:#fff;color-scheme:light;font-size:12px}
+  body{font:8.75px/1.17 Arial,sans-serif}
+  .stat{padding:3px}
+  .model p,li{margin-bottom:3px}
+  .row.inactive .name,.row.inactive .eff{opacity:1}
+  h1,h2,h3,.stat b,.big{font-family:Georgia,serif}
   main{max-width:none;padding:0;columns:2;column-gap:14px}
   h1{font-size:1.3rem;column-span:all} .sub{column-span:all}
   .stats{column-span:all;grid-template-columns:repeat(8,1fr);margin:4px 0 6px}
   h2{font-size:.95rem;margin:6px 0 3px;padding-bottom:2px;border-bottom-width:1px;break-after:avoid}
   h3{font-size:.85rem;margin:4px 0 2px;break-after:avoid}
   .topbar,#hp,.hpbox,#sim,.sim,#tracker,.track,.reset,#equipment,.eq,.printbtn,.note,details.rest,#acNote{display:none!important}
-  .rows,.model,dl.turn,.row{break-inside:avoid}
-  .row{padding:2px 5px} .eff{font-size:inherit} .chip{font-size:.65rem;padding:0 4px}
+  .model,dl.turn,.row,li{break-inside:avoid}
+  .row{padding:1px 5px} .eff{font-size:inherit;margin-top:1px} .chip{font-size:.65rem;padding:0 4px}
   .model{padding:5px 7px} dl.turn dt,dl.turn dd{padding:2px 6px}
   ul{margin:2px 0;padding-left:14px}
   a{color:inherit;text-decoration:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media screen{
+  #saveNotice{position:fixed;bottom:12px;left:5%;width:90%;z-index:5;white-space:normal;background:var(--panel);color:var(--warn)}
+}
+@media print{
+  #saveNotice,.compact,.undo,#eqTools,#eqEmpty{display:none!important}
+}
+@media screen{
+  /* Keep the sheet title for assistive technology and print. */
+  .sheet-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .stats{margin:0 calc(-1 * var(--gutter));padding:6px 0;gap:0;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);border-bottom:1px solid var(--line)}
+  .stats .stat{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:3px;min-width:0;background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:2px clamp(4px,1.5vw,12px);text-align:left}
+  .stats .stat:nth-child(-n+2){display:none}
+  .stats .stat:nth-child(3n){border-left:0}
+  .stat b{font-size:1.04rem}
+  .stat span{font-size:clamp(.75rem,3.55vw,.9rem)}
+  h2{display:flex;align-items:center;gap:10px;border:0;margin:16px 0 8px;padding:0;font-size:1.25rem}
+  h2::after{content:"";flex:1;height:1px;background:var(--brass);opacity:.48}
+  :focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+  .btn:active:not(:disabled),.opt:active:not(:disabled){filter:brightness(.92)}
+  @media(min-width:600px){
+    .stats{grid-template-columns:repeat(6,minmax(0,1fr));padding:9px 0}
+    .stats .stat{display:block;text-align:center;padding:2px}
+    .stats .stat:nth-child(6){border-left:1px solid var(--line)}
+    .stat b{font-size:1.25rem}
+    .stat span{font-size:.84rem;margin-top:3px}
+    h2{margin:22px 0 10px;font-size:1.35rem}
+  }
+}
+@media screen{
+  .hpbox{display:grid;gap:10px}
+  .hpwho{display:grid;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;gap:7px}
+  .hphead{display:flex;gap:6px;align-items:center;font-size:1.06rem;flex-wrap:wrap}
+  .hphead b{display:flex;align-items:center;gap:7px}
+  .hphead svg{width:18px;height:18px;color:var(--verd)}
+  .hpread{margin-left:auto;font-size:clamp(1rem,4.6vw,1.18rem);overflow-wrap:anywhere}
+  .hphead:has(+.meter .low) .hpread{color:var(--warn)}
+  .hphead .undo{padding:3px 6px;font-size:.85rem}
+  .hpbox input,.hpact select{min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font-size:1rem}
+  .hpfields label,.hpact label{position:relative;min-width:0}
+  .hpbox label span{position:absolute;top:6px;left:7px;pointer-events:none;color:var(--muted);font-size:.69rem;font-weight:700;line-height:1;letter-spacing:.035em;text-transform:uppercase}
+  .hpbox label input,.hpbox label select{height:3.125rem;min-height:44px;padding:1.06rem 6px 1px 7px}
+  .hpfields input,#hhCur{background:var(--paper)}
+  .hpfields,.hpact{gap:6px}
+  .hpact{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .hpact label{grid-column:span 3}
+  .hpact .btn{grid-column:span 2;min-height:44px;padding:6px 2px;font-size:clamp(.94rem,4.1vw,1rem)}
+  #homuHp .hpact{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+  #homuHp .hpact>*{grid-column:auto}
+  #homuHp .hpact .btn{min-height:3.125rem}
+  #hpDmg,#hhDmg{background:var(--warn);color:var(--panel);border-color:var(--warn)}
+  #hpHeal,#hhHeal{background:var(--verd);color:var(--panel);border-color:var(--verd)}
+  .hpmsg{padding:7px 10px;background:var(--paper);border-radius:6px;color:var(--ink);font-size:.98rem}
+  #hpRes{margin:0}
+  @media(min-width:480px){
+    .hpwho{padding:14px;gap:10px}
+    .hpfields,.hpact{gap:8px}
+  }
+  @media(min-width:700px){
+    .hpbox:has(#homuHp:not([hidden])){grid-template-columns:1.35fr 1fr}
+    #homuHp .hpact{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+    #homuHp .hpact label{grid-column:1/-1}
+    #homuHp .hpact .btn{min-height:44px}
+    .hphead{min-height:36px}
+  }
+}
+@media screen{
+  .undo{min-height:40px;border:1px solid var(--line);border-radius:7px;padding:4px 10px;background:var(--panel);color:var(--verd);font:700 .94rem "Alegreya Sans",sans-serif;cursor:pointer;overflow-wrap:anywhere}
+  .undo:hover,.eqn:hover,.qty button:enabled:hover{background:var(--verd-soft)}
+  .restActions{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .trow>span{font-weight:700}
+  .trow small{display:block;color:var(--muted);font-size:.87rem;font-weight:400}
+  .trow small.spent{color:var(--warn)}
+  .pip::before{content:"";width:22px;height:22px;border:2px solid var(--verd);background:var(--verd);border-radius:50%}
+  .pip[aria-pressed="true"]::before{background:transparent;border-color:var(--muted)}
+  .pip:hover::before{box-shadow:0 0 0 4px var(--verd-soft)}
+  .steps button{width:100%;height:100%;align-items:center;text-align:center;padding:4px 1px;overflow-wrap:anywhere;font-size:.74rem;line-height:1.15}
+  .panel h3{font-size:1.16rem}
+  .opt{background:var(--panel);border-radius:8px;gap:4px;padding:6px}
+  .opt b{font-size:1rem}
+  .opt span,.opt .left,.lrow button .whyin{font-size:.84rem;line-height:1.25}
+  .opt:disabled,.lrow button.blocked:disabled{color:var(--muted);background:var(--paper)}
+  .opt .whyin,.lrow button .whyin{font-weight:500}
+  .opt:enabled:hover,.steps button:hover,.toggles button:enabled:hover,.seg button:enabled:hover{border-color:var(--verd)}
+  .opt.weapon{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}
+  .card{padding:12px;border:1px solid var(--line);border-top:3px solid var(--brass);border-radius:8px;background:var(--panel)}
+  .roll dd{overflow-wrap:anywhere}
+  .opt,.opt b,.summary .v{min-width:0;overflow-wrap:anywhere}
+  .opt.cantrip,.opt.spell{align-content:start;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px}
+  .opt em{grid-column:1;grid-row:2;font-size:.68rem}
+  .opt b,.opt span{grid-column:1/-1}
+  .opt .left,.opt.cantrip span{grid-row:2;grid-column:2}
+  .toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .toggles button{padding:7px;font-size:.95rem;min-height:44px;overflow-wrap:anywhere}
+  .eqadd{border:0;align-items:end}
+  .eqadd label{display:grid;min-width:0;gap:4px;font-size:.81rem;font-weight:700;color:var(--muted)}
+  .eqadd input,.eqadd select,#eqSearch{background:var(--panel);color:var(--ink)}
+  #eqTools{padding:10px 0;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  #eqSearch{flex:1;min-width:0;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit}
+  #eqCount{color:var(--muted);font-variant-numeric:tabular-nums}
+  .eq:has(#eqSearch:not(:placeholder-shown)){min-height:calc(100svh - var(--bar-height,50px) - 76px)}
+  #eqList>.undo{width:100%;min-height:44px;margin:6px 0}
+  #eqList .eqrow[hidden]{display:none}
+  .eqrow:first-child{border-top:1px solid var(--line)}
+  .eqn{min-width:0;min-height:40px}
+  .qty{gap:3px}
+  .qty button{min-width:40px;min-height:44px}
+  .qty button.del{margin-left:3px;background:none;border-color:transparent}
+  .qty b{min-width:1.5em}
+  @media(min-width:380px){
+    .steps:has(li:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
+    .steps button{font-size:.81rem;padding:5px 3px}
+    .opt{padding:7px 9px}
+    .pip{width:38px}
+    .trow{gap:10px}
+  }
+  @media(min-width:480px){
+    .steps button{font-size:.85rem}
+    .opt.cantrip,.opt.spell{grid-template-columns:minmax(0,1fr) auto}
+    .opt.spell b,.opt.cantrip b{grid-column:1}
+    .opt em{grid-column:2;grid-row:1}
+    .opt .left,.opt.cantrip span{grid-column:1/-1}
+    .qty{gap:6px}
+    .qty button{min-width:44px}
+    .qty b{min-width:2em}
+    .qty button.del{margin-left:10px}
+  }
+  @media(min-width:700px){
+    .toggles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media(min-width:771px){
+    .steps,.steps:has(li:nth-child(7)){grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none}
+  }
+}
 </style>
 
 <main>
-  <h1>Sol Starglance</h1>
-  <p class="sub">Qualinesti high elf, artificer 6 (Armorer)</p>
-
+  <button type="button" class="btn" id="saveNotice" aria-live="assertive" hidden></button>
+  <h1 class="sheet-title">Sol Starglance</h1>
+  <p class="sheet-title sub">Qualinesti high elf · Artificer 6 (Armorer)</p>
 
   <div class="stats">
     <div class="stat"><b id="ac">18</b><span>AC</span></div>
     <a class="stat statlink" href="#hp"><b id="hpStat">45</b><span>HP</span></a>
-    <div class="stat"><b id="spd">30</b><span>Speed ft</span></div>
+    <div class="stat"><b id="spd">30</b><span>Speed (ft)</span></div>
     <div class="stat"><b>+2</b><span>Initiative</span></div>
     <div class="stat"><b>16</b><span>Spell DC</span></div>
     <div class="stat"><b>+8</b><span>Spell attack</span></div>
@@ -310,11 +452,11 @@ details.rest[open]>summary h2::before{content:"▾ "}
   <div class="topbar">
   <div class="pin" id="pin" aria-label="Quick status"></div>
   <nav class="jump" aria-label="Sections">
-    <a href="#hp">HP <b id="jumpHp" hidden></b></a>
-    <a href="#sim">Simulator</a>
-    <a href="#tracker">Tracker</a>
-    <a href="#turn">Turn</a>
-    <a href="#rest">Rest setup <b id="jumpAc" hidden></b></a>
+    <a href="#hp">HP</a>
+    <a href="#sim" aria-label="Simulator"><span class="wide">Simulator</span><span class="compact">Sim</span></a>
+    <a href="#tracker" aria-label="Tracker"><span class="wide">Tracker</span><span class="compact">Track</span></a>
+    <a href="#turn" aria-label="Turn guide"><span class="wide">Turn guide</span><span class="compact">Guide</span></a>
+    <a href="#rest" aria-label="Rest setup"><span class="wide">Rest setup</span><span class="compact">Rest</span></a>
     <a href="#spells">Spells</a>
     <a href="#equipment">Gear</a>
   </nav>
@@ -323,16 +465,16 @@ details.rest[open]>summary h2::before{content:"▾ "}
   <h2 id="hp">Hit points</h2>
   <div class="hpbox">
     <div class="hpwho">
-      <div class="hphead"><b>Sol</b> <span class="hpread" id="hpRead"></span></div>
+      <div class="hphead"><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21 3 12C-3 5 6-2 12 5c6-7 15 0 9 7Z"/></svg>Sol</b> <span class="hpread" id="hpRead"></span></div>
       <div class="meter" aria-hidden="true"><i id="hpBar"></i><i class="tmp" id="hpTmpBar"></i></div>
       <div class="hpfields">
-        <label for="hpCur">Current<input id="hpCur" type="number" inputmode="numeric" min="0"></label>
-        <label for="hpMax">Max<input id="hpMax" type="number" inputmode="numeric" min="1"></label>
-        <label for="hpTemp">Temp<input id="hpTemp" type="number" inputmode="numeric" min="0"></label>
+        <label for="hpCur"><span>Current</span><input id="hpCur" type="number" inputmode="numeric" min="0"></label>
+        <label for="hpMax"><span>Max</span><input id="hpMax" type="number" inputmode="numeric" min="1"></label>
+        <label for="hpTemp"><span>Temp</span><input id="hpTemp" type="number" inputmode="numeric" min="0"></label>
       </div>
       <div class="hpact">
-        <input id="hpAmt" type="number" inputmode="numeric" min="0" placeholder="Amount" aria-label="Damage or healing amount">
-        <select id="hpType" aria-label="Damage type"></select>
+        <label for="hpAmt"><span>Amount</span><input id="hpAmt" required type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Damage or healing amount"></label>
+        <label for="hpType"><span>Damage type</span><select id="hpType"></select></label>
         <button type="button" class="btn" id="hpDmg">Damage</button>
         <button type="button" class="btn" id="hpHeal">Heal</button>
         <button type="button" class="btn" id="hpTmpSet">Set temp</button>
@@ -341,11 +483,11 @@ details.rest[open]>summary h2::before{content:"▾ "}
       <p class="note" id="hpRes" hidden></p>
     </div>
     <div class="hpwho" id="homuHp">
-      <div class="hphead"><b>Homunculus</b> <span class="hpread" id="hhRead"></span></div>
+      <div class="hphead"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l5 7-11 12L1 10ZM1 10h22M7 10l5-7 5 7-5 12Z"/></svg>Homunculus</b> <span class="hpread" id="hhRead"></span></div>
       <div class="meter" aria-hidden="true"><i id="hhBar"></i></div>
       <div class="hpact">
-        <input id="hhCur" type="number" inputmode="numeric" min="0" aria-label="Homunculus current HP">
-        <input id="hhAmt" type="number" inputmode="numeric" min="0" placeholder="Amount" aria-label="Homunculus damage or healing amount">
+        <label for="hhCur"><span>Current</span><input id="hhCur" type="number" inputmode="numeric" min="0" aria-label="Homunculus current HP"></label>
+        <label for="hhAmt"><span>Amount</span><input id="hhAmt" required type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Homunculus damage or healing amount"></label>
         <button type="button" class="btn" id="hhDmg">Damage</button>
         <button type="button" class="btn" id="hhHeal">Heal</button>
       </div>
@@ -374,7 +516,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
 
   <h2 id="tracker">Tracker</h2>
   <div class="track" id="track"></div>
-  <button type="button" class="btn reset" id="reset">Long rest: reset all</button>
+  <div class="restActions"><button type="button" class="btn reset" id="reset">Take a long rest</button></div>
   <p class="note">Tap a pip to mark it used. Long rest also restores HP, clears temp HP, ends ongoing effects and concentration, and resets the round to 1. It doesn't refill infusion charges (Mind Sharpener, Repulsion Shield, Spell-Refueling Ring): they come back at dawn, so tap those back yourself. Saved on this device only.</p>
 
   <h2 id="turn">On your turn</h2>
@@ -492,7 +634,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
     <li><b>Faerie Fire</b> before the party's attack round gives everyone advantage.</li>
     <li><b>Bonus action spell rule:</b> cast Misty Step or Sanctuary and your only other spell that turn can be a 1-action cantrip.</li>
     <li><b>Concentration:</b> Caustic Brew, Faerie Fire and Detect Magic can't run together. Damage forces a CON save (+5), DC 10 or half the damage.</li>
-    <li><b>Light crossbow</b> has Loading: only one shot per turn even with Extra Attack. It is also two-handed, so not with your shield. Use the launcher instead.</li>
+    <li><b>Light crossbow</b> has Loading. You get one shot per action, bonus action or reaction, even with Extra Attack. It needs both hands. Use the launcher instead if you wield a shield.</li>
     <li><b>Ritual Caster</b> spells (Detect Magic, Identify) are ritual-only (+10 min, ritual book in hand) unless you also prepare them as artificer spells.</li>
     <li><b>Prepared:</b> you can prepare 8 (INT +5, half level 3), and all 8 are used: Absorb Elements, Aid, Alarm, Faerie Fire, Feather Fall, Grease, Sanctuary, Tasha's Caustic Brew. Armorer and Fey Touched spells don't count.</li>
     <li id="acNote"></li>
@@ -500,10 +642,9 @@ details.rest[open]>summary h2::before{content:"▾ "}
 
   <h2 id="equipment">Equipment</h2>
   <div class="eq">
-    <div id="eqList"></div>
     <form class="eqadd" id="eqAdd">
-      <input id="eqName" required placeholder="Item name" aria-label="Item name" autocomplete="off">
-      <input id="eqQty" type="number" inputmode="numeric" min="0" value="1" aria-label="Quantity">
+      <label for="eqName">Item name<input id="eqName" required autocomplete="off"></label>
+      <label for="eqQty">Quantity<input id="eqQty" type="number" inputmode="numeric" min="0" value="1"></label>
       <select id="eqKind" aria-label="Item type">
         <option value="gear">Gear</option>
         <option value="heal">Healing potion</option>
@@ -512,17 +653,97 @@ details.rest[open]>summary h2::before{content:"▾ "}
       <input id="eqDetail" placeholder="Effect" aria-label="Effect" autocomplete="off" hidden>
       <div class="eqbtns"><button type="submit" class="btn" id="eqSubmit">Add item</button><button type="button" class="btn" id="eqCancel" hidden>Cancel</button></div>
     </form>
+    <div id="eqTools">
+      <input type="search" id="eqSearch" aria-label="Search equipment" placeholder="Search equipment" autocomplete="off">
+      <span id="eqCount" role="status"></span>
+    </div>
+    <p id="eqEmpty" class="note" hidden></p>
+    <div id="eqList"></div>
   </div>
   <p class="note">Healing potions and consumables show up as <i>Use an item</i> in the simulator's action step; ending the turn uses one up. Tap an item's name to edit it. Long rest doesn't touch equipment. Saved on this device only.</p>
   <button type="button" class="btn printbtn" id="printBtn">Print one-page sheet</button>
 </main>
 <script>
 (function(){
-  var KEY="sol-sheet-v1", state={};
-  try{ state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ state={}; }
-  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
-  state.used=state.used||{};
-  state.round=state.round||1;
+  // Compare the entire last snapshot so existing saves need no revision migration.
+  var KEY="sol-sheet-v1", state={}, saved=null, saving=false;
+  var saveNotice=document.getElementById("saveNotice");
+  function warnSave(message){
+    saveNotice.textContent=message;
+    saveNotice.hidden=false;
+  }
+  saveNotice.onclick=function(){ saveNotice.hidden=true; };
+  function commit(){
+    if(!saving) return;
+    saving=false;
+    try{
+      var latest=localStorage.getItem(KEY);
+      if(latest!==saved){
+        receive(latest);
+        warnSave("Another tab changed the sheet. Check the latest values and retry your edit.");
+        return;
+      }
+      localStorage.setItem(KEY,lastSheet);
+      saved=lastSheet;
+      saveNotice.hidden=true;
+    }catch(e){ warnSave("The browser could not save your edit. Keep this tab open."); }
+  }
+  // Keep one undo in this tab. The next local save or remote update retires it.
+  var lastSheet, undoSheet, undoButton=document.createElement("button");
+  undoButton.type="button"; undoButton.className="undo"; undoButton.id="undo";
+  function forgetUndo(){
+    undoButton.remove();
+    undoSheet=null;
+  }
+  function save(target,label){
+    forgetUndo();
+    if(target){
+      undoSheet=lastSheet;
+      undoButton.textContent=label||"Undo";
+      target.appendChild(undoButton);
+    }
+    lastSheet=JSON.stringify(state);
+    // Coalesce edits while waiting. The lock protects the read, comparison and write together.
+    if(saving) return;
+    saving=true;
+    if(!navigator.locks){ commit(); return; }
+    navigator.locks.request(KEY,commit).catch(function(){
+      saving=false;
+      warnSave("The browser could not lock the sheet. Keep this tab open and retry.");
+    });
+  }
+  undoButton.onclick=function(){
+    if(!undoSheet) return;
+    state=JSON.parse(undoSheet);
+    hpSay(""); $("hhMsg").textContent="";
+    save(); refresh();
+  };
+  function receive(raw){
+    var before=state, editing=eqAdd.dataset.editing;
+    var oldItem=editing&&eqById(editing);
+    loadSheet(raw);
+    if(before.round!==state.round||before.rests!==state.rests) resetTurn();
+    // renderHP leaves the focused field alone. Never let a stale edit undo another tab's change.
+    var field=document.activeElement||document.body;
+    var hpKey={hpCur:"cur",hpMax:"max",hpTemp:"temp"}[field.id];
+    if((hpKey && before.hp[hpKey]!==state.hp[hpKey]) || (field.id==="hhCur" && before.hhp!==state.hhp)){
+      field.value=hpKey ? state.hp[hpKey] : state.hhp;
+      warnSave("Another tab changed these hit points. Check the latest value before editing.");
+    }
+    if(editing && JSON.stringify(oldItem)!==JSON.stringify(eqById(editing))){
+      eqDone();
+      warnSave("Another tab changed this item. Open it again to edit the latest values.");
+    }
+    hpSay(""); $("hhMsg").textContent="";
+    refresh();
+  }
+  function syncSheet(){
+    if(saving) return;
+    try{
+      var latest=localStorage.getItem(KEY);
+      if(latest!==saved) receive(latest);
+    }catch(e){ warnSave("The browser could not read the saved sheet."); }
+  }
 
   // ---------- loadout ----------
   var INF=[
@@ -534,16 +755,11 @@ details.rest[open]>summary h2::before{content:"▾ "}
     {id:"sr",name:"Spell-Refueling Ring",desc:"On a ring (attunement). Action: recover one expended spell slot of 3rd level or lower. Once per dawn."}
   ];
   var INF_MAX=3;
-  if(!Array.isArray(state.inf)) state.inf=["hs"];
-  // Drop infusions Sol no longer knows (level 6 swapped out Enhanced Weapon; Boots of the Winding Path was briefly listed).
-  state.inf=state.inf.filter(function(id){ return INF.some(function(f){ return f.id===id; }); }).slice(0,INF_MAX);
-  if(!state.ew) state.ew="g";
-  if(typeof state.shield!=="boolean") state.shield=true;
   function on(id){ return state.inf.indexOf(id)>=0; }
   function HS(){ return on("hs"); }
+  function homuAlive(){ return HS() && state.hhp>0; }
   // Resistant Armor damage type, picked at the long rest when infusing.
   var RA_TYPES=["acid","cold","fire","force","lightning","necrotic","poison","psychic","radiant","thunder"];
-  if(RA_TYPES.indexOf(state.raType)<0) state.raType="fire";
   function RA(){ return on("ra"); }
   function MSH(){ return on("ms"); }
   // Infusions that can only sit on the armor (Sol has no robes for Mind Sharpener).
@@ -587,14 +803,14 @@ details.rest[open]>summary h2::before{content:"▾ "}
     document.getElementById("m-g").hidden = m!=="g";
     document.getElementById("m-i").hidden = m!=="i";
     document.getElementById("spd").textContent = m==="i" ? "35" : "30";
-    document.getElementById("ac").textContent = document.getElementById("jumpAc").textContent = AC();
+    document.getElementById("ac").textContent = AC();
 
     // infusion toggles
     var full=state.inf.length>=INF_MAX, tg=document.getElementById("infToggles"); tg.innerHTML="";
     INF.forEach(function(f){
       var b=document.createElement("button"); b.type="button";
       var act=on(f.id), why=null; b.setAttribute("aria-pressed",act?"true":"false");
-      if(!act&&full){ b.disabled=true; b.title=INF_MAX+" infusions already active. Turn one off first."; }
+      if(!act&&full) why="Limit of "+INF_MAX+" reached. Turn one off first.";
       else if(!act&&ARMOR_INF[f.id]&&armorBusyFor(f.id)) why="Armor holds "+armorBusyFor(f.id);
       else if(!act&&f.id==="ew"&&armorBusyForEw()&&!hasSword()) why="Armor holds "+armorBusyForEw()+", no shortsword";
       else if(!act&&f.id==="ed"&&armorHolder()&&on("rs")) why="Armor and shield both hold infusions";
@@ -643,7 +859,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
     if(!raSel.options.length){ RA_TYPES.forEach(function(t){ raSel.add(new Option(t.charAt(0).toUpperCase()+t.slice(1),t)); }); raSel.onchange=function(){ state.raType=raSel.value; save(); refresh(); }; }
     raSel.value=state.raType;
     var hpRes=document.getElementById("hpRes"); hpRes.hidden=!RA();
-    hpRes.innerHTML=RA()?"<b>Resistant Armor:</b> halve "+state.raType+" damage (round down) before you enter it.":"";
+    hpRes.innerHTML=RA()?"<b>Resistant Armor:</b> Enter the full damage and choose "+raSel.selectedOptions[0].text+". The sheet halves it once and rounds down. Any type skips resistance.":"";
 
     var shSeg=document.getElementById("shSeg"); shSeg.innerHTML="";
     [[true,"Carried (+"+(on("ed")&&!edStuck()&&ed==="s"?"3 AC with Enhanced Defense":(on("rs")?"3 AC with Repulsion Shield":"2 AC"))+")"],[false,"None"]].forEach(function(o){
@@ -659,7 +875,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
       '<div class="weapon"><span class="name big">Thunder Gauntlets</span> <span class="chips"><span class="chip">Melee 5 ft</span><span class="chip">'+sg(g.atk)+'</span>'+ewTag(g)+'</span></div>'+
       '<p><span class="thunder">1d8'+sg(g.dmg)+' thunder</span>, two attacks per Attack action (≈'+Math.round(2*(4.5+g.dmg))+' dmg if both hit).</p>'+
       '<p>On hit: target has <b>disadvantage attacking anyone but you</b> until the start of your next turn.</p>'+
-      '<p><b>Defensive Field</b> (bonus action): gain 5 temp HP, replaces current temp HP. Lost if you doff the armor. 3 uses per long rest.</p>'+
+      '<p><b>Defensive Field</b> (bonus action): gain '+ARTIFICER_LEVEL+' temp HP, replacing your current temp HP. Lost if you doff the armor. 3 uses per long rest.</p>'+
       '<p class="note">Use when you\'re the one standing between an enemy and your squishier friends. Gauntlet hand must be empty'+(state.shield?"; shield stays in the other.":".")+'</p>';
     document.getElementById("m-i").innerHTML=
       '<div class="weapon"><span class="name big">Lightning Launcher</span> <span class="chips"><span class="chip">Range 90/300 ft</span><span class="chip">'+sg(i.atk)+'</span>'+ewTag(i)+'</span></div>'+
@@ -668,7 +884,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
       '<p class="note">Disadvantage if a hostile creature that can see you and isn\'t incapacitated is within 5 ft of you, or beyond 90 ft. Shortsword for close range: '+sg(sw.atk)+', 1d6'+sg(sw.dmg)+' piercing'+(sw.plus?" (Enhanced)":"")+'; drawing it is your free object interaction.</p>';
 
     // turn list
-    var bonus=["Defensive Field (Guardian)"]; if(HS()) bonus.push("command the homunculus"); bonus.push("Misty Step","Sanctuary");
+    var bonus=m==="g"?["Defensive Field (Guardian)"]:[]; if(homuAlive()) bonus.push("command the homunculus"); bonus.push("Misty Step","Sanctuary");
     var react=["Absorb Elements","Feather Fall"]; if(MSH()) react.push("Mind Sharpener"); if(on("rs")&&state.shield) react.push("Repulsion Shield push"); if(m==="g") react.push("opportunity attack (gauntlet)"); else if(hasSword()) react.push("opportunity attack (shortsword, if drawn)");
     document.getElementById("turnList").innerHTML=
       '<dt>Action</dt><dd>Attack (2 hits with '+(m==="g"?"gauntlets":"launcher")+'), <i>or</i> cast a spell / Mind Sliver, <i>or</i> Magical Tinkering, Dash, Dodge, Help.</dd>'+
@@ -717,25 +933,26 @@ details.rest[open]>summary h2::before{content:"▾ "}
     ["Alchemist's supplies",1],["Dungeoneer's pack",1],["Bedroll",1],["Black ink",1],["Quill",1],["Small knife",1],["Common clothes",1],
     ["Belt pouch",1],["Pearl (100 gp, Identify component)",1],["Letter from a dead colleague",1],
     ["Gold (gp)",94],["Silver (sp)",1],["Copper (cp)",5]];
-  // Seed once, merging by name so edits survive. The first equipment build seeded a guessed list
-  // (ids e1..e6); its made-up potion (e1) is dropped if still untouched.
-  if(!Array.isArray(state.eq)) state.eq=[];
-  if(!state.eqSeeded){
-    state.eq=state.eq.filter(function(x){ return !(x.id==="e1"&&x.name==="Potion of healing"&&x.qty===1&&x.kind==="heal"&&x.detail==="2d4 + 2"); });
-    var have={}; state.eq.forEach(function(x){ have[x.name.toLowerCase()]=1; });
-    EQ_SEED.forEach(function(x,i){ if(!have[x[0].toLowerCase()]) state.eq.push({id:"s"+i,name:x[0],qty:x[1],kind:"gear"}); });
-    state.eqSeeded=1;
-  }
   // Items gained after the sheet seed: added once per device, by name.
   var EQ_LATER=[["Forest trout",1]];
-  state.eqLater=state.eqLater||[];
-  EQ_LATER.forEach(function(x){ if(state.eqLater.indexOf(x[0])>=0) return; state.eqLater.push(x[0]);
-    if(!state.eq.some(function(y){ return y.name.toLowerCase()===x[0].toLowerCase(); })) state.eq.push({id:"l"+state.eqLater.length,name:x[0],qty:x[1],kind:"gear"}); });
   function hasItem(re){ return state.eq.some(function(x){ return x.qty>0&&re.test(x.name); }); }
   function hasSword(){ return hasItem(/shortsword/i); }
   // Magical Tinkering needs thieves' tools or any artisan's tools (Sol's: smith's, tinker's, alchemist's).
   function hasTinkerTools(){ return hasItem(/thieves'? tools|artisan's tools|smith's tools|tinker's tools|alchemist's supplies/i); }
   function eqById(id){ return state.eq.filter(function(x){ return x.id===id; })[0]; }
+  function filterEquipment(){
+    var query=$("eqSearch").value.trim().toLowerCase(), count=0;
+    var rows=$("eqList").querySelectorAll(".eqrow");
+    rows.forEach(function(row){
+      row.hidden=!row.querySelector(".eqn").textContent.toLowerCase().includes(query) &&
+        !row.querySelector(".eqd").textContent.toLowerCase().includes(query);
+      if(!row.hidden) count++;
+    });
+    $("eqCount").textContent=query?count+" of "+rows.length:count+(count===1?" item":" items");
+    $("eqEmpty").hidden=count>0;
+    $("eqEmpty").textContent=query?"No matching items.":"No items.";
+  }
+  document.getElementById("eqSearch").oninput=filterEquipment;
   function renderEq(){
     var h="";
     state.eq.forEach(function(x){
@@ -745,13 +962,24 @@ details.rest[open]>summary h2::before{content:"▾ "}
         '<button type="button" class="del" data-eq="'+x.id+'" data-d="x" aria-label="Remove '+e_(x.name)+'">✕</button></span>'+
         '<span class="eqd">'+e_(EQ_KIND[x.kind]+(x.detail?(x.kind==="heal"?": heals ":": ")+x.detail:""))+'</span></div>';
     });
-    var l=document.getElementById("eqList"); l.innerHTML=h||'<div class="eqrow"><span class="eqd">No items.</span></div>';
+    var l=document.getElementById("eqList"); l.innerHTML=h;
+    filterEquipment();
     l.querySelectorAll("[data-eq]").forEach(function(b){ b.onclick=function(){
       var x=eqById(b.dataset.eq); if(!x) return;
-      if(b.dataset.d==="x") state.eq=state.eq.filter(function(y){ return y!==x; });
+      var remove=b.dataset.d==="x", index=state.eq.indexOf(x);
+      if(remove) state.eq.splice(index,1);
       else x.qty=Math.max(0,x.qty+(+b.dataset.d));
       if(eqAdd.dataset.editing===x.id) eqDone();
-      save(); refresh();
+      save(remove?l:null,"Undo removal of "+x.name);
+      refresh();
+      if(remove && undoSheet){
+        l.insertBefore(undoButton,l.children[index]||null);
+        undoButton.focus({preventScroll:true});
+      }else if(!remove){
+        var next=l.children[index].querySelector('[data-d="'+b.dataset.d+'"]');
+        if(next.disabled) next=l.children[index].querySelector('[data-d="1"]');
+        next.focus({preventScroll:true});
+      }
     }; });
     l.querySelectorAll("[data-edit]").forEach(function(b){ b.onclick=function(){ eqEdit(eqById(b.dataset.edit)); }; });
   }
@@ -774,6 +1002,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
     var x=eqAdd.dataset.editing&&eqById(eqAdd.dataset.editing);
     if(x) Object.keys(v).forEach(function(f){ x[f]=v[f]; });
     else{ v.id="e"+Date.now().toString(36); state.eq.push(v); }
+    $("eqSearch").value="";
     eqDone(); save(); refresh();
   };
 
@@ -789,9 +1018,14 @@ details.rest[open]>summary h2::before{content:"▾ "}
   var box=document.getElementById("track");
   function renderTrack(){
     box.innerHTML="";
-    RES.forEach(function(r){
+    RES.forEach(function(r,rowIndex){
       var row=document.createElement("div"); row.className="trow";
       var lab=document.createElement("span"); lab.textContent=r[1];
+      var remaining=r[2]-(state.used[r[0]]||0);
+      var count=document.createElement("small");
+      count.textContent=remaining+" of "+r[2]+" left";
+      if(!remaining) count.className="spent";
+      lab.appendChild(count);
       var pips=document.createElement("div"); pips.className="pips";
       for(var i=0;i<r[2];i++){
         var p=document.createElement("button"); p.type="button"; p.className="pip";
@@ -799,86 +1033,127 @@ details.rest[open]>summary h2::before{content:"▾ "}
         p.setAttribute("aria-pressed", used?"true":"false");
         p.setAttribute("aria-label", r[1]+" "+(i+1)+(used?" used":" available"));
         (function(id,idx){ p.addEventListener("click",function(){
-          var u=state.used[id]||0; state.used[id]= (idx<u) ? idx : idx+1; save(); renderTrack(); sim();
+          var u=state.used[id]||0; state.used[id]= (idx<u) ? idx : idx+1;
+          save(); renderTrack(); sim();
+          box.children[rowIndex].querySelectorAll(".pip")[idx].focus({preventScroll:true});
         }); })(r[0],i);
         pips.appendChild(p);
       }
       row.appendChild(lab); row.appendChild(pips); box.appendChild(row);
     });
   }
-  document.getElementById("reset").addEventListener("click",function(){ endAid(); var keep={}; ["msc","rsc","src"].forEach(function(x){ if(state.used[x]) keep[x]=state.used[x]; }); state.used=keep; state.hp.cur=state.hp.max; state.hp.temp=0; state.hhp=HOMU_MAX; dropConc(); state.fx=[]; state.round=1; save(); renderTrack(); renderHP(); sim(); });
+  document.getElementById("reset").addEventListener("click",function(){
+    endAid();
+    var keep={};
+    ["msc","rsc","src"].forEach(function(k){ if(state.used[k]) keep[k]=state.used[k]; });
+    state.used=keep;
+    state.hp.cur=state.hp.max; state.hp.temp=0; state.hhp=HOMU_MAX;
+    dropConc(); state.fx=[]; state.round=1;
+    state.rests=(state.rests||0)+1;
+    resetTurn(); hpSay(""); $("hhMsg").textContent="";
+    save(this.parentNode,"Undo rest"); refresh();
+  });
   // ---------- hit points ----------
-  var HOMU_MAX=12; // 1 + INT 5 + artificer level 6
-  if(!state.hp||typeof state.hp.cur!=="number") state.hp={cur:45,max:45,temp:0};
-  // Level 6: +7 HP (fixed 1d8 average 5 + CON 2). Saves still at the level 5 max get the bump once.
-  if(!state.lvl){ if(state.hp.max===38){ state.hp.max=45; state.hp.cur+=7; } state.lvl=6; }
-  if(typeof state.hhp!=="number") state.hhp=HOMU_MAX;
+  var ARTIFICER_LEVEL=6, HOMU_MAX=1+5+ARTIFICER_LEVEL;
   var $=function(id){ return document.getElementById(id); };
   function num(v,def){ var n=parseInt(v,10); return isNaN(n)?def:n; }
   function setVal(id,v){ var el=$(id); if(document.activeElement!==el) el.value=v; }
   function renderHP(){
     var h=state.hp, tot=Math.max(h.max,h.cur+h.temp);
-    $("hpStat").textContent=$("jumpHp").textContent=h.cur+(h.temp?"+"+h.temp:"")+"/"+h.max;
-    $("jumpHp").className = h.cur<=h.max/4 ? "low" : "";
+    $("hpStat").textContent=h.cur+(h.temp?"+"+h.temp:"")+"/"+h.max;
     pinUpdate();
     $("hpRead").textContent=h.cur+" / "+h.max+(h.temp?"  ·  "+h.temp+" temp":"");
     var bar=$("hpBar"); bar.style.width=(100*h.cur/tot)+"%"; bar.className=h.cur<=h.max/4?"low":"";
     $("hpTmpBar").style.width=(100*h.temp/tot)+"%";
     setVal("hpCur",h.cur); setVal("hpMax",h.max); setVal("hpTemp",h.temp);
     $("homuHp").hidden=!HS();
+    $("hhHeal").disabled=$("hhDmg").disabled=!homuAlive();
     $("hhRead").textContent=state.hhp+" / "+HOMU_MAX;
     var hb=$("hhBar"); hb.style.width=(100*state.hhp/HOMU_MAX)+"%"; hb.className=state.hhp<=HOMU_MAX/4?"low":"";
     setVal("hhCur",state.hhp);
   }
   function hpSay(t){ $("hpMsg").innerHTML=t; }
+  function setCurrentHP(value){
+    var h=state.hp;
+    h.cur=Math.max(0,Math.min(h.max,value));
+    if(!h.cur) dropConc();
+  }
+  function endAid(){
+    if(!state.aid) return;
+    state.hp.max=Math.max(1,state.hp.max-state.aid);
+    setCurrentHP(state.hp.cur-state.aid);
+    state.aid=0;
+  }
   function damage(n){
     var h=state.hp, was=h.cur, fromTemp=Math.min(h.temp,n), rest=n-fromTemp, parts=[];
-    h.temp-=fromTemp; h.cur=Math.max(0,h.cur-rest);
+    var wasConcentrating=!!state.conc;
+    h.temp-=fromTemp; setCurrentHP(was-rest);
     // Instant death when the damage left after reaching 0 HP is at least the HP max (2014 PHB, Dropping to 0 Hit Points).
     var over=rest-was;
     parts.push("Took "+n+(fromTemp?" ("+fromTemp+" from temp HP)":"")+".");
-    if(h.cur>0&&state.conc) parts.push("<b>Concentration on "+e_(state.conc)+":</b> roll d20 + 5 vs DC "+Math.max(10,Math.floor(n/2))+"."+(MSH()?" Fail? Mind Sharpener can turn it into a success.":""));
+    if(n>0&&state.conc) parts.push("<b>Concentration on "+e_(state.conc)+":</b> roll d20 + 5 vs DC "+Math.max(10,Math.floor(n/2))+"."+(MSH()?" Fail? Mind Sharpener can turn it into a success.":""));
     if(h.cur===0&&rest>0){
       if(over>=h.max) parts.push("<b>Instant death:</b> "+(was===0?"the damage":over+" damage left after 0 HP")+" reaches your HP max ("+h.max+").");
       else if(was===0) parts.push("<b>Damage at 0 HP:</b> one death save failure, two if it was a critical hit.");
-      else parts.push("<b>0 HP:</b> unconscious, making death saves."+(state.conc?" Concentration ends.":""));
-      dropConc(); }
+      else parts.push("<b>0 HP:</b> unconscious, making death saves."+(wasConcentrating?" Concentration ends.":""));
+    }
     hpSay(parts.join(" "));
   }
   var DMG_TYPES=["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"];
   (function(){ var sel=$("hpType"); sel.add(new Option("Any type","")); DMG_TYPES.forEach(function(t){ sel.add(new Option(t.charAt(0).toUpperCase()+t.slice(1),t)); }); })();
-  $("hpDmg").onclick=function(){ var n=num($("hpAmt").value,0); if(n<=0) return; var t=$("hpType").value, note="";
+  function amount(id,allowZero){
+    var input=$(id);
+    input.min=allowZero?"0":"1";
+    if(!input.reportValidity()) return null;
+    var n=input.valueAsNumber;
+    input.value="";
+    input.blur();
+    return n;
+  }
+  $("hpDmg").onclick=function(){ var n=amount("hpAmt"); if(n===null) return; var t=$("hpType").value, note="";
     // Resistance halves the damage, rounded down (PHB: round down whenever you divide).
     if(RA()&&t&&t===state.raType){ var r=Math.floor(n/2); note=" Resistant Armor halved "+n+" "+t+" to "+r+"."; n=r; }
-    damage(n); if(note) $("hpMsg").innerHTML+=note; $("hpAmt").value=""; $("hpType").value=""; save(); renderHP(); sim(); };
-  // Aid on yourself: +5 max and current HP until it ends (8 hours; a long rest ends it here).
-  function endAid(){ if(state.aid){ state.hp.max=Math.max(1,state.hp.max-state.aid); state.hp.cur=Math.min(state.hp.cur,state.hp.max); state.aid=0; } }
+    damage(n); if(note) $("hpMsg").innerHTML+=note; $("hpType").value=""; save($("hpRead").parentNode); renderHP(); sim(); };
   function heal(n){ var was=state.hp.cur; state.hp.cur=Math.min(state.hp.max,state.hp.cur+n); return state.hp.cur-was; }
-  $("hpHeal").onclick=function(){ var n=num($("hpAmt").value,0); if(n<=0) return; hpSay("Healed "+heal(n)+"."); $("hpAmt").value=""; save(); renderHP(); };
-  $("hpTmpSet").onclick=function(){ var n=num($("hpAmt").value,-1); if(n<0) return; state.hp.temp=n; hpSay("Temp HP set to "+n+". Temp HP doesn't stack: when you gain new temp HP, you keep either the old or the new amount."); $("hpAmt").value=""; save(); renderHP(); };
-  $("hpCur").onchange=function(){ state.hp.cur=Math.max(0,Math.min(state.hp.max,num(this.value,state.hp.cur))); save(); renderHP(); };
-  $("hpMax").onchange=function(){ state.hp.max=Math.max(1,num(this.value,state.hp.max)); state.hp.cur=Math.min(state.hp.cur,state.hp.max); save(); renderHP(); };
-  $("hpTemp").onchange=function(){ state.hp.temp=Math.max(0,num(this.value,state.hp.temp)); save(); renderHP(); };
-  $("hhCur").onchange=function(){ state.hhp=Math.max(0,Math.min(HOMU_MAX,num(this.value,state.hhp))); save(); renderHP(); };
-  $("hhDmg").onclick=function(){ var n=num($("hhAmt").value,0); if(n<=0) return; state.hhp=Math.max(0,state.hhp-n); $("hhMsg").textContent=state.hhp===0?"At 0 HP it dies and vanishes, leaving its heart gem behind. Re-infuse it on a long rest.":"Took "+n+"."; $("hhAmt").value=""; save(); renderHP(); };
-  // phones: close the number keyboard once an HP action is applied
-  document.querySelectorAll(".hpact .btn").forEach(function(b){ b.addEventListener("click",function(){ var a=document.activeElement; if(a&&a.tagName==="INPUT") a.blur(); }); });
-  $("hhHeal").onclick=function(){ var n=num($("hhAmt").value,0); if(n<=0) return; state.hhp=Math.min(HOMU_MAX,state.hhp+n); $("hhMsg").textContent="Healed. Casting Mending on it restores 2d6."; $("hhAmt").value=""; save(); renderHP(); };
+  $("hpHeal").onclick=function(){ var n=amount("hpAmt"); if(n===null) return; hpSay("Healed "+heal(n)+"."); save($("hpRead").parentNode); renderHP(); };
+  $("hpTmpSet").onclick=function(){ var n=amount("hpAmt",true); if(n===null) return; state.hp.temp=n; hpSay("Temp HP set to "+n+". Temp HP doesn't stack: when you gain new temp HP, you keep either the old or the new amount."); save($("hpRead").parentNode); renderHP(); };
+  $("hpCur").onchange=function(){ setCurrentHP(num(this.value,state.hp.cur)); save($("hpRead").parentNode); renderHP(); sim(); };
+  $("hpMax").onchange=function(){ state.hp.max=Math.max(1,num(this.value,state.hp.max)); setCurrentHP(state.hp.cur); save($("hpRead").parentNode); renderHP(); sim(); };
+  $("hpTemp").onchange=function(){ state.hp.temp=Math.max(0,num(this.value,state.hp.temp)); save($("hpRead").parentNode); renderHP(); };
+  function setHomuHP(hp,message){
+    state.hhp=Math.max(0,Math.min(HOMU_MAX,hp));
+    $("hhMsg").textContent=state.hhp===0?"At 0 HP it dies and vanishes, leaving its heart gem behind. Re-infuse it on a long rest.":message;
+    save($("hhRead").parentNode); renderHP(); renderLoadout(); sim();
+  }
+  $("hhCur").onchange=function(){ setHomuHP(num(this.value,state.hhp),""); };
+  $("hhDmg").onclick=function(){
+    if(!homuAlive()) return;
+    var n=amount("hhAmt"); if(n===null) return;
+    setHomuHP(state.hhp-n,"Took "+n+".");
+  };
+  $("hhHeal").onclick=function(){
+    if(!homuAlive()) return;
+    var n=amount("hhAmt"); if(n===null) return;
+    setHomuHP(state.hhp+n,"Healed. Casting Mending on it restores 2d6.");
+  };
 
-  function dots(k){ var m=MAX[k]||0, u=Math.min(m,state.used[k]||0); return "●".repeat(m-u)+"○".repeat(u); }
+  function slotLink(key,level){
+    var total=MAX[key], used=Math.min(total,state.used[key]||0), available=total-used;
+    var dots="●".repeat(available)+"○".repeat(used);
+    return '<a href="#tracker" aria-label="'+level+'-level slots, '+available+' of '+total+' left"><b class="dots">'+dots+'</b><small>'+level+' slots</small></a>';
+  }
   function pinUpdate(){
     var h=state.hp, el=$("pin"); if(!el||!MAX.s1) return;
     var x='<a href="#hp" class="'+(h.cur<=h.max/4?"low":"")+'"><b>'+h.cur+(h.temp?"+"+h.temp:"")+"/"+h.max+'</b><small>HP</small></a>'+
       '<a href="#rest"><b>'+AC()+'</b><small>AC</small></a>'+
-      '<a href="#tracker"><b class="dots">'+dots("s1")+'</b><small>1st slots</small></a>'+
-      '<a href="#tracker"><b class="dots">'+dots("s2")+'</b><small>2nd slots</small></a>';
-    if(state.conc) x+='<span class="pc conc"><b>'+e_(state.conc)+' <button type="button" id="pinConc" aria-label="Drop concentration">✕</button></b><small>Concentrating</small></span>';
-    if(state.aid) x+='<span class="pc"><b>Aid +'+state.aid+' <button type="button" id="pinAid" aria-label="End Aid">✕</button></b><small>Max HP</small></span>';
+      slotLink("s1","1st")+slotLink("s2","2nd");
+    if(state.conc) x+='<span class="pc conc"><b>'+e_(state.conc)+'</b><small>Concentrating</small><button type="button" id="pinConc" aria-label="Drop concentration">✕</button></span>';
+    if(state.aid) x+='<span class="pc"><b>Aid +'+state.aid+'</b><small>Max HP</small><button type="button" id="pinAid" aria-label="End Aid">✕</button></span>';
     el.innerHTML=x;
     var c=$("pinConc"); if(c) c.onclick=function(){ dropConc(); save(); sim(); };
-    var a=$("pinAid"); if(a) a.onclick=function(){ endAid(); save(); renderHP(); };
+    var a=$("pinAid"); if(a) a.onclick=function(){ endAid(); save($("hpRead").parentNode); renderHP(); sim(); };
   }
-  $("printBtn").onclick=function(){ var d=$("rest"); var was=d.open; d.open=true; window.print(); d.open=was; };
+  $("printBtn").onclick=function(){ window.print(); };
   function refresh(){ refreshRes(); renderLoadout(); renderTrack(); renderHP(); renderEq(); sim(); }
 
   // ---------- turn simulator ----------
@@ -890,6 +1165,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
   var LVNAME={free:"Free cast",1:"1st-level slot",2:"2nd-level slot"};
 
   var turn={}, out={}, cur=0;
+  function resetTurn(){ turn={}; out={}; cur=0; revealCard=false; }
 
   // Options per slot. Each: id, name, tags, lv (slot choices), free (free-cast key), fixed (resource key),
   // spell, leveled, conc, outcome (hit/miss tracking), card(lv) -> {rows:[[label,html]], notes:[]}
@@ -986,11 +1262,11 @@ details.rest[open]>summary h2::before{content:"▾ "}
     atk1:function(){ return atkOpts("atk1"); },
     atk2:function(){ return atkOpts("atk2"); },
     bonus:function(){ return [
-      HS()&&{id:"homu",name:"Command homunculus",tags:["it acts after you"],card:function(){ return {rows:[["Next","Pick its action in the Homunculus step."]],notes:["Without a command it only takes the Dodge action, unless you're incapacitated."]}; }},
-      {id:"df",name:"Defensive Field",tags:["Guardian","5 temp HP"],fixed:"df",guardOnly:true,card:function(){ return {rows:[["Roll","None."],["Gain", d("5 temp HP")]],notes:["Replaces any temp HP you have; doesn't stack.","Lasts until used up or a long rest. Lost if you doff the armor."]}; }},
+      homuAlive()&&{id:"homu",name:"Command homunculus",tags:["it acts after you"],card:function(){ return {rows:[["Next","Pick its action in the Homunculus step."]],notes:["Without a command it only takes the Dodge action, unless you're incapacitated."]}; }},
+      {id:"df",name:"Defensive Field",tags:["Guardian",ARTIFICER_LEVEL+" temp HP"],fixed:"df",guardOnly:true,card:function(){ return {rows:[["Roll","None."],["Gain", d(ARTIFICER_LEVEL+" temp HP")]],notes:["Replaces any temp HP you have; doesn't stack.","Lasts until used up or a long rest. Lost if you doff the armor."]}; }},
       {id:"misty",name:"Misty Step",tags:["teleport 30 ft"],lv:["free",2],free:"ms",spell:true,leveled:true,card:function(){ return {rows:[["Roll","None."],["Effect","Teleport up to 30 ft to a spot you can see."]],notes:["Escapes grapples and doesn't provoke opportunity attacks.","Your action can only be a cantrip this turn."]}; }},
       {id:"sanct",name:"Sanctuary",tags:["30 ft","WIS save"],lv:[1,2],spell:true,leveled:true,card:function(){ return {rows:[["Attackers roll", d("d20 + WIS save")+vs("your DC 16")],["Fail","Must pick a new target or lose the attack or harmful spell."]],notes:["1 min. Ends if the warded creature attacks, casts at an enemy, or deals damage.","Doesn't stop area effects. Your action can only be a cantrip this turn."]}; }},
-      {id:"none",name:"Nothing",tags:[],card:function(){ return {rows:[["Bonus action","Unused."]],notes:[(HS()?"Homunculus will Dodge. ":"")+(M()==="g"?"Consider Defensive Field if you're taking hits.":"")].filter(Boolean)}; }}
+      {id:"none",name:"Nothing",tags:[],card:function(){ return {rows:[["Bonus action","Unused."]],notes:[(homuAlive()?"Homunculus will Dodge. ":"")+(M()==="g"?"Consider Defensive Field if you're taking hits.":"")].filter(Boolean)}; }}
     ]; },
     homu:function(){
       var cmd = turn.bonus && turn.bonus.id==="homu";
@@ -1020,7 +1296,7 @@ details.rest[open]>summary h2::before{content:"▾ "}
     {id:"atk1",label:"Attack 1",q:"First attack",when:function(){ return turn.action&&turn.action.id==="attack"; }},
     {id:"atk2",label:"Extra Attack",q:"Second attack",when:function(){ return turn.action&&turn.action.id==="attack"; }},
     {id:"bonus",label:"Bonus action",q:"What's your bonus action?"},
-    {id:"homu",label:"Homunculus",q:"What does the homunculus do?",when:function(){ return HS(); }},
+    {id:"homu",label:"Homunculus",q:"What does the homunculus do?",when:function(){ return homuAlive(); }},
     {id:"react",label:"Reaction",q:"What's your reaction for this round?"}
   ];
   function steps(){ return SLOTS.filter(function(s){ return !s.when || s.when(); }); }
@@ -1031,18 +1307,37 @@ details.rest[open]>summary h2::before{content:"▾ "}
     var n=0; Object.keys(turn).forEach(function(s){ if(s===except||!turn[s]) return; var o=findOpt(s,turn[s].id); if(o&&costKey(o,turn[s].lv)===key) n++; });
     return n;
   }
-  function left(key,except){ return MAX[key]-(state.used[key]||0)-pending(key,except); }
+  // The ring acts before the off-turn reaction. Only slots already spent qualify.
+  function refuelSlot(){ return state.used.s2 ? "s2" : (state.used.s1 ? "s1" : null); }
+  function left(key,except){
+    var recovered=turn.action&&turn.action.id==="refuel"&&refuelSlot()===key ? 1 : 0;
+    return MAX[key]-(state.used[key]||0)+recovered-pending(key,except);
+  }
   function lvOk(o,lv,slot){ var k=costKey(o,lv); return !k || left(k,slot)>0; }
   function whyDisabled(slot,o){
     if(o.fixed && left(o.fixed,slot)<=0) return "No uses left.";
+    if(o.id==="refuel"&&!refuelSlot()) return "No expended spell slot to recover.";
     if(o.id==="tinker" && !hasTinkerTools()) return "Needs thieves' or artisan's tools in your equipment.";
     if(o.lv && !o.lv.some(function(lv){ return lvOk(o,lv,slot); })) return "No spell slots left for this.";
     if(slot==="action" && o.leveled){ var b=turn.bonus&&findOpt("bonus",turn.bonus.id); if(b&&b.leveled) return b.name+" is your bonus action: only a cantrip as your action this turn."; }
     if(slot==="bonus" && o.leveled){ var a=turn.action&&findOpt("action",turn.action.id); if(a&&a.leveled) return a.name+" is your action: no bonus-action spell this turn."; }
     return null;
   }
+  function turnProblem(){
+    // Recheck the exact level and all other picks before applying any effects.
+    for(var slot of Object.keys(turn)){
+      var choice=turn[slot], o=findOpt(slot,choice.id);
+      if(!o) return "This option is no longer available. Review your turn.";
+      var why=whyDisabled(slot,o);
+      if(!why && o.lv && !lvOk(o,choice.lv,slot)){
+        why=choice.lv==="free" ? "No free cast left." : "No "+LVNAME[choice.lv]+" left.";
+      }
+      if(why) return o.name+": "+why;
+    }
+    return "";
+  }
   function clean(){
-    if(!HS()) { delete turn.homu; delete out.homu; }
+    if(!homuAlive()) { delete turn.homu; delete out.homu; }
     // drop choices that no longer apply
     if(!(turn.action&&turn.action.id==="attack")){ delete turn.atk1; delete turn.atk2; delete out.atk1; delete out.atk2; }
     if(turn.homu){ var ok=opts_("homu").some(function(o){ return o.id===turn.homu.id; }); if(!ok) delete turn.homu; }
@@ -1069,7 +1364,6 @@ details.rest[open]>summary h2::before{content:"▾ "}
     dodge:function(){ return {len:1,slots:["action"],text:"Until your next turn: attacks against you have disadvantage, your DEX saves have advantage."}; },
     absorb:function(lv){ return {len:1,text:"Resistance to the triggering type until your turn starts. First melee hit on your next turn: +"+lv+"d6 of that type."}; }
   };
-  if(!Array.isArray(state.fx)) state.fx=[];
   function dropConc(){ state.conc=null; state.fx=state.fx.filter(function(f){ return !f.conc; }); }
   // "1st: 3 · 2nd: 1 left" (and the free cast) on spell tiles, counting picks elsewhere this turn.
   function slotsLeft(o,sid){ var p=[];
@@ -1094,7 +1388,11 @@ details.rest[open]>summary h2::before{content:"▾ "}
 
   // Mobile: keep the part you're acting on in view (Back/Next are sticky at the bottom).
   var shownCur=-1, revealCard=false;
-  function topChrome(){ var j=document.querySelector(".jump"); return j ? j.offsetHeight : 0; }
+  var topbar=document.querySelector(".topbar");
+  function topChrome(){ return topbar.offsetHeight+(parseFloat(getComputedStyle(topbar).top)||0); }
+  function measureBar(){ document.documentElement.style.setProperty("--bar-height",topChrome()+"px"); }
+  if(window.ResizeObserver) new ResizeObserver(measureBar).observe(topbar);
+  window.addEventListener("resize",measureBar);
   function smooth(){ return matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
   function keepInView(stepChanged){
     if(revealCard){
@@ -1129,15 +1427,16 @@ details.rest[open]>summary h2::before{content:"▾ "}
     elSteps.innerHTML="";
     st.concat([{id:"_sum",label:"Summary"}]).forEach(function(s,i){
       var li=document.createElement("li"), b=document.createElement("button"); b.type="button";
-      b.innerHTML=e_(s.label)+(turn[s.id]?"<small>"+e_(short(s.id))+"</small>":"");
+      var choice=short(s.id);
+      b.innerHTML=e_(s.label)+(choice&&choice!==s.label?"<small>"+e_(choice)+"</small>":"");
       if(turn[s.id]) b.className="done";
       if(i===cur) b.setAttribute("aria-current","step");
-      b.onclick=function(){ cur=i; sim(); };
+      b.onclick=function(){ cur=i; sim(); elSteps.children[cur].querySelector("button").focus({preventScroll:true}); };
       li.appendChild(b); elSteps.appendChild(li);
     });
-    var curLi=elSteps.children[cur]; if(curLi) elSteps.scrollLeft=curLi.offsetLeft-12;
 
     elBack.disabled = cur===0;
+    elNext.disabled=false;
     if(cur===st.length){ renderSummary(st); elNext.textContent="End turn"; return; }
     var slot=st[cur], sid=slot.id, sel=turn[sid];
     elNext.textContent = cur+1<st.length ? (sel?"Next: ":"Skip to ")+st[cur+1].label : "Summary";
@@ -1215,6 +1514,9 @@ details.rest[open]>summary h2::before{content:"▾ "}
   }
   function renderSummary(st){
     var h='<h3>Turn summary</h3>';
+    var problem=turnProblem();
+    elNext.disabled=!!problem;
+    if(problem) h+='<p class="warn">'+e_(problem)+'</p>';
     h+='<ul class="summary">';
     st.forEach(function(s){
       var c=turn[s.id], txt='<small>—</small>';
@@ -1233,11 +1535,17 @@ details.rest[open]>summary h2::before{content:"▾ "}
 
   function itemUse(){ var c=turn.action, o=c&&findOpt("action",c.id), x=o&&o.item&&eqById(o.item); return x?{o:o,c:c,x:x}:null; }
   function endTurn(){
-    var iu=itemUse(), said=[];
+    if(turnProblem()){ sim(); return; }
+    var iu=itemUse(), said=[], spent=costs();
+    if(turn.action&&turn.action.id==="refuel"){
+      var rk=refuelSlot();
+      state.used[rk]--;
+      said.push("Spell-Refueling Ring: got back a "+(rk==="s2"?"2nd":"1st")+"-level slot.");
+    }
     if(iu){ iu.x.qty=Math.max(0,iu.x.qty-1);
       if(iu.x.kind==="heal"&&(iu.c.who||"self")==="self") said.push(iu.c.amt ? e_(iu.x.name)+": healed "+heal(iu.c.amt)+"." : e_(iu.x.name)+" used: enter what you rolled and tap Heal.");
       renderEq(); renderLoadout(); }
-    costs().forEach(function(k){ state.used[k]=Math.min(MAX[k],(state.used[k]||0)+1); });
+    spent.forEach(function(k){ state.used[k]=(state.used[k]||0)+1; });
     var R0=state.round;
     Object.keys(turn).forEach(function(s){
       var o=findOpt(s,turn[s].id); if(!o) return;
@@ -1247,23 +1555,83 @@ details.rest[open]>summary h2::before{content:"▾ "}
       state.fx=state.fx.filter(function(x){ return x.id!==o.id; });
       state.fx.push({id:o.id,base:o.name,name:o.name+(turn[s].lv&&turn[s].lv!=="free"&&turn[s].lv>1&&o.lv&&o.lv[0]!==turn[s].lv?" (2nd)":""),text:f.text,acid:!!f.acid,dice:f.dice||"",conc:!!o.conc,until:R0+f.len});
     });
-    if(turn.action&&turn.action.id==="refuel"){ var rk=(state.used.s2||0)>0?"s2":((state.used.s1||0)>0?"s1":null);
-      if(rk){ state.used[rk]--; said.push("Spell-Refueling Ring: got back a "+(rk==="s2"?"2nd":"1st")+"-level slot."); } else said.push("Spell-Refueling Ring: no spent slot to recover."); }
     Object.keys(turn).forEach(function(s){ if(turn[s].id==="aid"&&turn[s].self!==false&&!state.aid){ state.aid=5; state.hp.max+=5; state.hp.cur+=5; said.push("Aid: +5 max and current HP."); } });
-    if(turn.bonus&&turn.bonus.id==="df"){ state.hp.temp=5; said.push("Defensive Field: temp HP set to 5."); }
+    if(turn.bonus&&turn.bonus.id==="df"){ state.hp.temp=ARTIFICER_LEVEL; said.push("Defensive Field: temp HP set to "+state.hp.temp+"."); }
     if(said.length) hpSay(said.join(" "));
     state.round++;
     state.fx=state.fx.filter(function(f){ if(state.round>f.until){ if(f.conc&&state.conc===f.base) state.conc=null; return false; } return true; });
     save(); renderHP();
-    turn={}; out={}; cur=0;
+    resetTurn();
     renderTrack(); sim();
   }
   elBack.onclick=function(){ if(cur>0){ cur--; sim(); } };
   elNext.onclick=function(){ var st=steps(); if(cur===st.length){ endTurn(); } else { cur++; sim(); } };
-  document.getElementById("simNew").onclick=function(){ turn={}; out={}; cur=0; sim(); };
+  document.getElementById("simNew").onclick=function(){ resetTurn(); sim(); };
+
+  function loadSheet(raw){
+    forgetUndo();
+    saved=raw;
+    try{ state=JSON.parse(raw||"{}")||{}; }catch(e){ state={}; }
+    state.used=state.used||{};
+    state.round=state.round||1;
+    if(!Array.isArray(state.inf)) state.inf=["hs"];
+    // Drop infusions Sol no longer knows (level 6 swapped out Enhanced Weapon; Boots of the Winding Path was briefly listed).
+    state.inf=state.inf.filter(function(id){ return INF.some(function(f){ return f.id===id; }); }).slice(0,INF_MAX);
+    if(!state.ew) state.ew="g";
+    if(typeof state.shield!=="boolean") state.shield=true;
+    if(RA_TYPES.indexOf(state.raType)<0) state.raType="fire";
+    if(!Array.isArray(state.eq)) state.eq=[];
+    // Merge sheet items by name and remove only the untouched placeholder potion.
+    if(!state.eqSeeded){
+      state.eq=state.eq.filter(function(x){ return !(x.id==="e1"&&x.name==="Potion of healing"&&x.qty===1&&x.kind==="heal"&&x.detail==="2d4 + 2"); });
+      var have={}; state.eq.forEach(function(x){ have[x.name.toLowerCase()]=1; });
+      EQ_SEED.forEach(function(x,i){ if(!have[x[0].toLowerCase()]) state.eq.push({id:"s"+i,name:x[0],qty:x[1],kind:"gear"}); });
+      state.eqSeeded=1;
+    }
+    state.eqLater=state.eqLater||[];
+    EQ_LATER.forEach(function(x){ if(state.eqLater.indexOf(x[0])>=0) return; state.eqLater.push(x[0]);
+      if(!state.eq.some(function(y){ return y.name.toLowerCase()===x[0].toLowerCase(); })) state.eq.push({id:"l"+state.eqLater.length,name:x[0],qty:x[1],kind:"gear"}); });
+    if(!state.hp||typeof state.hp.cur!=="number") state.hp={cur:45,max:45,temp:0};
+    // Level 6: +7 HP (fixed 1d8 average 5 + CON 2). Saves still at the level 5 max get the bump once.
+    if(!state.lvl){ if(state.hp.max===38){ state.hp.max=45; state.hp.cur+=7; } state.lvl=ARTIFICER_LEVEL; }
+    if(typeof state.hhp!=="number") state.hhp=HOMU_MAX;
+    if(!Array.isArray(state.fx)) state.fx=[];
+    if(!state.hp.cur) dropConc();
+    lastSheet=JSON.stringify(state);
+  }
+  try{ loadSheet(localStorage.getItem(KEY)); }
+  catch(e){ loadSheet(null); warnSave("This browser cannot access your saved sheet."); }
+  window.addEventListener("storage",function(e){ if(e.key===KEY||e.key===null) syncSheet(); });
+  window.addEventListener("pageshow",syncSheet);
+  // A reload can cancel a queued lock request. Flush only if the stored snapshot still matches.
+  window.addEventListener("pagehide",commit);
+
+  // Match the highlighted link to the section below the sticky bar, including direct links.
+  var jump=document.querySelector(".jump");
+  var sections=Array.from(document.querySelectorAll("main>h2[id],main>details[id]")).map(function(section){
+    return {section:section,link:jump.querySelector('a[href="#'+section.id+'"]')};
+  }).filter(function(entry){ return entry.link; });
+  function markSection(){
+    var edge=topChrome()+20, current=sections[0].link;
+    sections.forEach(function(entry){
+      if(entry.section.getBoundingClientRect().top<=edge) current=entry.link;
+    });
+    if(window.innerHeight+scrollY>=document.documentElement.scrollHeight-1) current=sections[sections.length-1].link;
+    var active=jump.querySelector("[aria-current]");
+    if(active===current) return;
+    if(active) active.removeAttribute("aria-current");
+    current.setAttribute("aria-current","location");
+  }
+  window.addEventListener("scroll",markSection,{passive:true});
+  window.addEventListener("resize",markSection);
+  markSection();
+  document.querySelector(".topbar").addEventListener("click",function(event){
+    if(event.target.closest('a[href="#rest"]')) $("rest").open=true;
+  });
 
   // sample starting state so the first view shows a filled card
   turn.move={id:"move",lv:null};
   refresh();
+  measureBar();
 })();
 </script>

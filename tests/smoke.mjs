@@ -77,8 +77,8 @@ await page.fill("#itemAmt", "6");
 await page.click("#simSteps li:nth-child(3) button"); // Bonus action
 await page.click('.opt[data-o="df"]');
 for (let i = 0; i < 8; i++) { const t = await page.textContent("#simNext"); await page.click("#simNext"); if (t === "End turn") break; }
-assert.equal(await page.textContent("#hpStat"), "44+5/45");
-assert.equal(await page.textContent("#hpMsg"), "Potion of <healing>: healed 6. Defensive Field: temp HP set to 5.");
+assert.equal(await page.textContent("#hpStat"), "44+6/45");
+assert.equal(await page.textContent("#hpMsg"), "Potion of <healing>: healed 6. Defensive Field: temp HP set to 6.");
 assert.match(await page.textContent("#eqList"), /Potion of <healing>−0\+/);
 await page.click("#simNext");
 assert.equal(await page.$('.opt[data-o^="item-"]'), null);
@@ -182,10 +182,11 @@ await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ 
 await page.reload();
 assert.match(await page.textContent("#edMsg"), /No room for Enhanced Defense/);
 assert.equal(await page.textContent("#ac"), "19");
-assert.match(await page.textContent("#hpRes"), /halve cold damage/);
+const typedDamage = !!(await page.$("#hpType"));
+assert.match(await page.textContent("#hpRes"), typedDamage ? /full damage and choose Cold/ : /halve cold damage/);
 assert.match(await page.textContent("#turnList"), /Cold damage \(Resistant Armor\)/);
 await page.selectOption("#raSel", "fire");
-assert.match(await page.textContent("#hpRes"), /halve fire damage/);
+assert.match(await page.textContent("#hpRes"), typedDamage ? /full damage and choose Fire/ : /halve fire damage/);
 // An old save with Enhanced Weapon drops it (no longer known)
 await page.evaluate(() => localStorage.setItem("sol-sheet-v1", JSON.stringify({ inf: ["ew", "hs"], ew: "g" })));
 await page.reload();
